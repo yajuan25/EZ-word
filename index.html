@@ -162,9 +162,9 @@ nav .who button{border-radius:10px;padding:10px 12px;text-decoration:underline;t
         <div class="books" id="books" role="group" aria-label="选择词库"></div>
         <div class="fl" style="margin-top:12px">
           <label class="f">学习范围<select id="scope"></select></label>
-          <label class="f">每组单词数<select id="size"><option>5</option><option>10</option><option>15</option><option>20</option></select></label>
+          <label class="f">每组单词数<select id="size"><option>5</option><option>10</option><option>15</option><option>20</option><option>100</option></select></label>
         </div>
-        <label class="chk"><input type="checkbox" id="auto"> 答题后自动读出单词</label>
+        <label class="chk"><input type="checkbox" id="auto"> 单词出现时自动读出</label>
       </div>
       <div class="panel">
         <h3>艾宾浩斯复习时间表</h3>
@@ -3035,7 +3035,8 @@ function show() {
   if (Q.i >= Q.queue.length) { c.innerHTML = summary(); return; }
   const it = Q.queue[Q.i], x = W.get(it.k);
   if (!x) { Q.i++; show(); return; }
-  if (!Q.cur || Q.cur.idx !== Q.i) Q.cur = {idx: Q.i, opts: options(it.k), ans: null};
+  /* A new word: read it aloud straight away (when 自动读出 is on). */
+  if (!Q.cur || Q.cur.idx !== Q.i) { Q.cur = {idx: Q.i, opts: options(it.k), ans: null}; if (S.set.auto) speak(x.w); }
   const a = Q.cur.ans, total = Q.queue.length;
   const optsHtml = Q.cur.opts.map((o, i) => {
     let cls = '';
@@ -3069,7 +3070,6 @@ function answer(i) {
     }
     if (!ok) Q.queue.push({k: x.k, again: true});
   }
-  if (S.set.auto) speak(x.w);
   renderStats(); show();
   if (ok) { const at = Q.i; timer = setTimeout(() => { if (Q && Q.i === at && Q.cur && Q.cur.ans) next(); }, 1100); }
 }
