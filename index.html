@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocabulary trainer</title>
+<meta name="claude:search" content="An English vocabulary trainer for Chinese-speaking students. Each English word shows three Chinese meanings to choose from; missed words go into a review list scheduled on the Ebbinghaus forgetting curve (5 minutes, 30 minutes, 12 hours, 1, 2, 4, 7 and 15 days). Students can add their own words. A flashcard and spaced-repetition quiz, like a 背单词 app, with a bright yellow header and large word cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Noto+Sans+SC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#13120e);--ink:light-dark(#17160f,#f2eee1);--mut:light-dark(#5f5b4f,#b2ac98);--band:light-dark(#ffd23f,#2a2410);--bink:light-dark(#17160f,#ffd23f);--line:light-dark(#e7e2d4,#353125);--card:light-dark(#ffffff,#1d1b15);--soft:light-dark(#fff7d9,#221e11);--acc:light-dark(#2147e8,#8ea6ff);--ok:light-dark(#0e8547,#55d491);--okbg:light-dark(#e3f6ea,#123522);--bad:light-dark(#cf2f26,#ff7f74);--badbg:light-dark(#fde6e4,#3a1714)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:var(--bink);padding-top:clamp(20px,3vw,36px)}
+header .in{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+h1 small{display:block;font-size:17px;font-weight:400;letter-spacing:0;margin-top:8px;opacity:.85}
+.stats{display:flex;gap:clamp(16px,3vw,36px);flex-wrap:wrap}
+.stat b{display:block;font-size:clamp(26px,3.4vw,38px);line-height:1;font-weight:700}
+.stat span{font-size:14px}
+header nav.in{display:flex;justify-content:flex-start;align-items:end;gap:4px;margin-top:22px;overflow-x:auto}
+nav button{font:inherit;font-size:16px;border:0;background:transparent;color:inherit;padding:12px 18px;min-height:44px;border-radius:12px 12px 0 0;cursor:pointer;font-weight:600;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav .n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:11px;background:var(--bad);color:#fff;font-size:13px;line-height:22px;text-align:center}
+main{padding-block:clamp(20px,3vw,40px)}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 18px;min-height:44px;font-weight:600;white-space:nowrap}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:14px;border-width:1.5px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:clamp(18px,3.5vw,40px);box-shadow:8px 8px 0 var(--band)}
+.top{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:10px 0 24px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .3s}
+.word{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+.word h2{font-size:clamp(40px,7vw,68px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.spk{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--soft);color:var(--ink);display:grid;place-items:center;flex:none}
+.spk.sm{width:36px;height:36px;border-width:1.5px}
+.spk svg{width:22px;height:22px}.spk.sm svg{width:17px;height:17px}
+.opts{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px 16px;min-height:60px;font-size:19px;font-family:"Noto Sans SC",Lexend,sans-serif}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt kbd{flex:none;width:30px;height:30px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font:600 15px Lexend,sans-serif}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;min-height:48px}
+.fb{font-weight:600}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.hint{font-size:14px;color:var(--mut)}
+.link{border:0;background:none;color:var(--acc);font-weight:600;padding:10px 4px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.big{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+aside{display:grid;gap:18px}
+.panel{border:2px solid var(--line);border-radius:18px;padding:20px}
+.panel h3{margin:0 0 12px;font-size:18px}
+.task{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.task b{font-size:28px;line-height:1;display:block}
+.task span{font-size:14px;color:var(--mut)}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+select,input[type=text],input[type=search],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+textarea{min-height:120px;resize:vertical;font-family:Lexend,"Noto Sans SC",monospace}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:15px}
+.steps li i{width:28px;height:28px;border-radius:50%;background:var(--band);color:var(--bink);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
+.steps li s{text-decoration:none;height:8px;border-radius:4px;background:var(--acc);opacity:.75}
+h2.sec{font-size:clamp(26px,3.5vw,36px);line-height:1.05;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 20px;max-width:70ch}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{text-align:left;font-size:14px;color:var(--mut);font-weight:400;padding:8px 10px;border-bottom:2px solid var(--ink)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.w{font-weight:700;font-size:18px}
+td.z{font-family:"Noto Sans SC",sans-serif}
+.dots{display:flex;gap:4px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ok)}
+.due{font-weight:600}.due.now{color:var(--bad)}
+.chip{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--line);white-space:nowrap}
+.chip.l{background:var(--badbg);color:var(--bad)}.chip.k{background:var(--okbg);color:var(--ok)}
+.acts{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.empty{padding:28px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:16px}
+.note{font-size:13px;color:var(--mut)}
+.msg{font-size:14px;min-height:22px;margin-top:8px;color:var(--ok)}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.bank2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(16px,3vw,32px);align-items:start}
+@media(max-width:880px){.bank2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mut);font-weight:400;font-size:13px}.stack td:empty{display:none}.acts{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <h1>背单词<small>Vocabulary trainer · 选出正确的中文意思</small></h1>
+    <div class="stats">
+      <div class="stat"><b id="s-due">0</b><span>现在要复习</span></div>
+      <div class="stat"><b id="s-learn">0</b><span>生词本</span></div>
+      <div class="stat"><b id="s-known">0</b><span>已掌握</span></div>
+      <div class="stat"><b id="s-new">0</b><span>未学新词</span></div>
+    </div>
+  </div>
+  <nav class="in" role="tablist">
+    <button id="t-study" role="tab" aria-selected="true" data-tab="study">学习</button>
+    <button id="t-book" role="tab" aria-selected="false" data-tab="book">生词本<span class="n" id="t-n" hidden>0</span></button>
+    <button id="t-bank" role="tab" aria-selected="false" data-tab="bank">词库 · 添加单词</button>
+  </nav>
+</header>
+
+<main class="band">
+<div class="in">
+
+<section id="p-study" role="tabpanel">
+  <div class="grid">
+    <div class="card" id="card" aria-live="polite"></div>
+    <aside>
+      <div class="panel">
+        <h3>今天的任务</h3>
+        <div class="task"><div><b id="a-due">0</b><span id="a-next">个生词到了复习时间</span></div><button class="btn" id="go-review">开始复习</button></div>
+        <div class="task"><div><b id="a-new">0</b><span>个新词还没学</span></div><button class="btn alt" id="go-learn">学新词</button></div>
+        <div class="fl" style="margin-top:12px">
+          <label class="f">学习范围<select id="scope"></select></label>
+          <label class="f">每组单词数<select id="size"><option>5</option><option>10</option><option>15</option><option>20</option></select></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="auto"> 答题后自动读出单词</label>
+      </div>
+      <div class="panel">
+        <h3>艾宾浩斯复习时间表</h3>
+        <p class="note" style="margin:0 0 12px">答错或点“不认识”的单词进入生词本。每次复习答对就进入下一阶段，答错则从第 1 阶段重新开始。8 次全部答对就算掌握。</p>
+        <ol class="steps" id="steps"></ol>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="p-book" role="tabpanel" hidden>
+  <div class="head">
+    <div><h2 class="sec">生词本</h2><p class="sub" style="margin:0">不熟悉的单词会按遗忘曲线安排复习。绿点代表已经通过的复习次数。</p></div>
+    <div class="row" style="margin:0"><button class="btn" id="b-review">复习到期单词</button><button class="btn alt" id="b-practice">全部练一遍</button></div>
+  </div>
+  <p class="note" style="margin-top:0">“全部练一遍”是额外练习，不会改变复习计划。</p>
+  <div id="book"></div>
+  <details id="known-wrap"><summary id="known-sum">已掌握的单词</summary><div id="known"></div></details>
+</section>
+
+<section id="p-bank" role="tabpanel" hidden>
+  <div class="bank2">
+    <div>
+      <h2 class="sec">添加我的单词</h2>
+      <p class="sub">输入英文单词和中文意思。词性可写在中文前面，例如 adj. 勇敢的。</p>
+      <form id="addf">
+        <div class="fl">
+          <label class="f">英文<input type="text" id="nw" autocomplete="off" placeholder="brave"></label>
+          <label class="f">中文意思<input type="text" id="nz" autocomplete="off" placeholder="adj. 勇敢的"></label>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn" type="submit">添加</button></div>
+        <div class="msg" id="addmsg"></div>
+      </form>
+      <details open>
+        <summary>一次添加很多个</summary>
+        <p class="note">每行一个单词，英文和中文之间用空格、逗号或 Tab 隔开。可以直接从 Excel 或 Word 复制粘贴。</p>
+        <textarea id="bulk" placeholder="brave adj. 勇敢的&#10;take off, 起飞&#10;journey	n. 旅行"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn" id="bulkbtn" type="button">全部添加</button></div>
+        <div class="msg" id="bulkmsg"></div>
+      </details>
+      <details>
+        <summary>备份或换设备</summary>
+        <p class="note">学习记录保存在这台设备的浏览器里（登录后会同步到你的账号）。换电脑前，复制备份码，到新设备粘贴并点“恢复”。</p>
+        <textarea id="bk" placeholder="备份码"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn alt" id="bkcopy" type="button">复制备份码</button><button class="btn alt" id="bkload" type="button">恢复</button></div>
+        <div class="msg" id="bkmsg"></div>
+      </details>
+    </div>
+    <div>
+      <div class="head" style="margin-bottom:12px">
+        <div><h2 class="sec">词库</h2><p class="sub" style="margin:0" id="bankinfo"></p></div>
+      </div>
+      <div class="fl" style="margin-bottom:12px">
+        <label class="f">显示<select id="bscope"></select></label>
+        <label class="f">搜索<input type="search" id="q" placeholder="英文或中文"></label>
+      </div>
+      <div id="blist"></div>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<script>
+{
+/* ===== Teacher word bank: replace the sample lists below with your own ===== */
+/* One entry per line: English|中文. Lists of 50 are made automatically below. */
+const RAW = `sprinter|短跑运动员
+exhausted|精疲力尽的
+disappointed|失望的
+discouraged|气馁的
+jubilant|喜洋洋的，高声欢呼的
+shrunk back|缩头就跑，退缩
+at the sight of|一看到
+beehive|马蜂窝
+crawl|爬行
+curl up|卷成圈
+retreat|退缩
+keep silent|保持沉默
+spectators|运动会的观众
+witnesses|证人
+onlookers|旁观者
+contestants|参赛者
+as nervous as a long-tailed cat in a room full of rocking chairs|十分紧张的
+cough|咳嗽
+infectious|传染的
+harmless|没有伤害的
+pandemic|大流行病
+disastrous|灾难的
+fondly|深情地；慈爱地
+fragile|脆弱的，易碎的
+broken|坏了的
+smooth|光滑的
+trigger|触发；引发
+produce|制造
+dull|使…褪色；使失去光泽
+brighten|变亮
+increase|增加
+decrease|减少
+realise|意识到
+predict|预测
+discover|发现
+establish|确定，建立
+sullen|闷闷不乐的
+solemn|严肃的
+buoyant|情绪高涨的；轻快的
+generous|慷慨的
+reprimanded|训斥；斥责
+lacklustre|表现平平的；黯淡的
+stellar|杰出的
+brilliant|出色的；灿烂的
+sombre|阴沉的；忧郁的
+recall|回忆起
+revise|复习；修改
+renew|更新
+review|复习；检查
+athlete|运动员
+reporter|记者
+scientist|科学家
+journalist|新闻记者
+clinched|夺得；赢得
+annually|每年地
+weekly|每周
+daily|每日
+fortnightly|每两周一次
+retorted|反驳
+retaliated|报复
+recounted|叙述；讲述
+responded|回应；答复
+soar|高飞；翱翔
+ascend|攀登；上升
+escalate|（局势）升级
+scramble|攀爬；仓促行动
+fervently|热切地；热烈地
+sternly|严厉地
+vigorously|有力地
+enthusiastically|满怀热情地
+despair|绝望
+remorse|懊悔
+unhappiness|不开心
+hopelessness|无望
+ecstatic|狂喜的
+delighted|高兴的
+contented|满足的
+overjoyed|极度开心的
+enchanted|着迷的
+get into|进入；考取
+get up|起床
+get off|下车
+get on|上车；进展
+congestion|拥堵
+obstacles|障碍
+restriction|限制
+hindrance|妨碍；阻碍物
+majority|大多数
+mass|大量
+crowd|人群
+gathering|集会
+auspicious|吉利的；吉祥的
+hopeful|充满希望的
+promising|有前途的
+encouraging|鼓舞人心的
+refuge|避难处；庇护
+haven|避难所
+homage|敬意
+safeguard|保护；保障
+waged|发起；开展（争论、战争）
+debates|辩论
+views|观点
+beliefs|信念
+impressions|印象
+principal|主要的
+only|仅仅
+initial|最初的
+original|原来的
+deduce|推断；推论
+contend|主张；争辩
+comment|评论
+conclude|得出结论
+challenge|挑战
+evident|明显的
+initiate|发起
+happen|发生
+emerge|显现；浮现
+commence|开始
+sustained|持续的
+brief|简短的
+lengthened|被延长的
+intermittent|断断续续的
+uninterrupted|不间断的
+intricate|复杂精细的
+tough|艰难的；坚硬的
+sturdy|结实的
+abstract|抽象的
+hurdle|障碍
+pitfall|隐患；陷阱
+obstacle|阻碍
+blockage|堵塞物
+came across|偶然遇见；无意中发现
+came by|得到；经过
+came after|追随；紧跟
+came about|发生
+meticulously|一丝不苟地；仔细地
+strictly|严格地
+correctly|正确地
+strenuously|费力地
+a bitter pill to swallow|不得不接受的苦果
+a rat race|激烈的竞争
+a wild goose chase|徒劳无功的事
+the icing on the cake|锦上添花
+contemplation|深思；沉思
+consideration|考虑
+inspection|检查
+observation|观察
+barely|几乎不；刚刚
+scarcely|几乎没有
+suddenly|突然
+hesitantly|犹豫地
+immediately|立刻
+constricting|收缩；收紧
+tightening|变紧
+squeezing|挤压
+compressing|压缩
+rash|鲁莽的
+impulsivity|冲动
+impatience|不耐烦
+foolishness|愚蠢
+judgement|判断
+granted|准予；授予
+portrays|描绘；表现
+implies|暗示
+intends|打算
+hopes|希望
+susceptible|易受感染的；易受影响的
+inclined|倾向于
+accessible|可接触到的
+accustomed|习惯的
+plight|困境；苦境
+calamity|灾难
+downfall|衰败；垮台
+disaster|灾祸
+break down|破除；分解；出故障
+break off|中断；折断
+break out|爆发
+break away|挣脱；脱离
+thoughtlessly|轻率地；欠考虑地
+prudently|谨慎地
+superficially|表面地
+considerably|相当地
+drastically|猛烈地；大幅度地
+sharply|急剧地；严厉地
+adequately|足够地
+heartily|衷心地
+vigorously|精力充沛地
+seized|缴获；扣押；抓住
+stole|偷窃
+locked|锁上
+captured|捕获
+loot|赃物；掠夺物
+reward|报酬
+cost|成本
+valued|珍视的
+admired|钦佩
+awarded|授予
+appreciated|欣赏；感激
+delicacy|珍馐；佳肴
+clue|线索
+healed|（伤口）愈合
+restored|恢复；修复
+improved|改善
+recuperated|康复
+priority|优先事项
+urgency|紧急
+importance|重要性
+requirement|要求
+call off|取消
+break off|中断
+leave out|省略；漏掉
+put behind|把…抛在脑后
+remorse|懊悔；自责
+envy|嫉妒
+perseverance|毅力
+determination|决心
+liberally|大量地；慷慨地
+vastly|极大地
+widely|广泛地
+elaborately|精心地
+rage|暴怒；怒火
+anger|愤怒
+horror|恐惧
+anxiety|焦虑
+exhaustion|疲惫
+inconsiderately|不顾及他人地
+foolishly|愚蠢地
+purposely|故意地
+emblazoned|印有；饰有（文字图案）
+exhibited|展示
+displayed|陈列；展示
+ornamented|装饰
+wielded|挥舞；使用
+brandished|挥舞
+rest for a while|休息一会儿
+let out a sigh|叹一口气
+breathe deeply|深呼吸
+inhale and exhale|吸气呼气
+stubborn|固执的
+insistent|坚持的
+firm|坚定的
+persuasive|有说服力的
+postponed|推迟
+listed|列出
+scheduled|安排日程
+programmed|编制程序；安排
+throng|一大群人；人群
+attendance|到场人数
+assembly|集会
+a bitter pill to swallow|不得不接受的苦果
+lost cause|没有希望的事
+close shave|死里逃生
+pain in the neck|令人讨厌的人/事
+worked like a horse|埋头苦干；辛勤劳作
+laboriously|费力地；辛勤地
+eagerly|急切地
+effortlessly|毫不费力地
+energetically|精力充沛地
+dumbfounded|目瞪口呆的
+helpless|无助的
+appalled|惊骇的
+challenged|受到挑战的
+disdainfully|轻蔑地
+with a straight face|一脸严肃地；不动声色地
+seriously|严肃地
+sadly|悲伤地
+impatiently|不耐烦地
+good-naturedly|和善地
+speechless|说不出话的
+remorseful|懊悔的
+enlightened|开明的；受到启发的
+thoughtless|欠考虑的
+severity|严重性
+leniency|宽大；仁慈
+accessibility|易接近；可得到
+apprehensively|担心地；忧虑地
+nonchalantly|冷淡地；漠不关心地
+calmly|镇定地
+smugly|沾沾自喜地
+oppressive|闷热的；压抑的
+mild|温和的
+affluent|富裕的
+sparkling|闪闪发光的
+basked in|沐浴于；沉浸于
+irritated|被激怒的
+glorified|美化
+indulged in|沉溺于
+stunning|极美的；令人震惊的
+spectacular|壮观的
+carved|雕刻
+glaciers|冰川
+vertically|垂直地
+cascade|倾泻；瀑布般落下
+magnificent|宏伟的；壮丽的
+remote|偏远的
+unspoiled|未被破坏的
+take up|开始从事；拿起
+take off|起飞；脱下
+take over|接管
+take down|记下；拆卸
+called it a day|到此为止；收工
+held his horses|稍等；忍耐
+sat on the fence|保持中立
+let the cat out of the bag|泄露秘密
+spectators|（体育）观众
+fans|粉丝
+audience|音乐会等听众观众
+onlookers|旁观者
+restless|焦虑不安的
+disturbed|被打扰的
+suspicious|可疑的
+anxious|忧虑的
+glared|怒目而视
+stared|凝视
+gaped|呆呆地看
+gawked|瞪大眼睛看
+sought-after|受欢迎的；争相求取的
+incessant|不停的
+tediously|冗长乏味地；费力地
+legacy|遗产；传统
+warily|留心地；谨慎地
+awkwardly|笨拙地；尴尬地
+artistic|艺术的
+illegible|难辨认的；（字迹）模糊的
+complex|复杂的
+mistakable|易被弄错的
+boisterous|喧闹活泼的
+insistent|坚持的
+enthusiastic|热情的
+thesaurus|同类词汇编；词典
+album|相册
+cookbook|食谱
+manual|手册
+discharged|（医院）准许出院
+expelled|驱逐
+dismissed|解散；解雇
+exited|退出
+companion|同伴
+trekking mishap|徒步遇险事故
+fateful|决定性的；命运攸关的
+strenuous|费力的
+unfazed|不受影响的
+assumed|假设，设为
+warily|谨慎地；小心翼翼地
+arising|出现
+elevating|提升
+escalating|逐步升级的
+climbed|爬上
+unmoved|无动于衷的
+unsettled|心神不宁的
+sensed|感觉到
+estimated|估计
+supposed|设想
+pretended|假装
+take off|起飞
+take down|把…搞垮
+fearfully|害怕地
+slowly|慢慢地
+carefully|仔细地
+reluctantly|不情愿地
+navigate|导航；摸索；探索
+eye-catching|吸引眼球的
+advertisement|广告
+headline|头条
+discount|折扣
+warily|谨慎地
+wearily|厌烦地
+eagerly|急切地
+hesitantly|犹豫地
+assure|使我确信
+concerned|担心的，关心的
+reassured|使安心
+doubtful|怀疑的
+double|双倍的
+triple|三倍的
+got his fingers burnt|吃了苦头（习语）
+did not lift his finger|一点也不肯出力
+had his finger in every pie|什么事都要插手
+could not put his finger on it|无法确切指出问题所在
+diminish|减轻；变少
+humiliation|羞辱；丢脸
+notorious|臭名昭著的
+progressively|逐步地
+consequently|因此
+consecutively|连续地
+coerced|胁迫；强迫
+bullied|欺负
+oppressed|压迫
+frightened|吓唬
+unsteadily|摇摇晃晃地
+thundering|雷鸣般的
+mischief|恶作剧
+wreaking havoc|大肆破坏
+pacify|安抚
+turn over a new leaf|改过自新
+deserving|值得的
+odds were stacked against me|形势对我不利
+valedictorian|致告别辞的优秀毕业生代表
+strolled|悠闲散步
+stomped|重重跺脚走
+tottered|蹒跚摇晃
+troublemaker|捣蛋鬼
+culprit|肇事者
+villain|恶棍
+criminal|罪犯
+appease|平息；安抚
+worthy|值得的
+significant|重要的
+glimmer of hope|一丝希望
+afflict|使苦恼；折磨
+disrupt|扰乱；妨碍
+agitate|煽动；使焦躁
+ferocious|凶猛的
+cautiously|小心地
+ambled|缓步走
+plodded|沉重缓慢地走
+tumble|翻滚；绊倒
+cut in|插嘴；打断
+cut back|削减
+cut down|砍倒；缩减
+cut through|刺穿；抄近路穿过
+silhouette|轮廓；侧影
+peered|凝视；眯眼看
+shuffled|拖着脚走
+surfaced|浮现；显露
+fortnight|两星期
+ominous|不祥的
+consumed|占据；耗尽
+occupied|占据
+absorbed|全神贯注；被占据
+obsessed|痴迷的
+composed|镇定的
+gentle|温和的
+trembling|颤抖的
+frail|虚弱的；体弱的
+feeble|虚弱的
+puny|弱小的
+preference|偏爱；喜好
+instinctively|出于本能地
+significant|显著的；重大的
+confined|狭小受限的
+cosy|舒适温暖的
+preserve|维持；保持
+maintain|维持；保持
+wallabies|小袋鼠
+marsupials|有袋动物
+helpless|无助的；无依靠的
+undeveloped|未发育完全的
+joeys|幼兽（袋鼠幼崽）
+typically|通常地；典型地
+powerful hind legs|强壮后腿
+bound|跳跃前进
+lethal|致命的
+fatal|致命的
+loitering|闲逛游荡
+nursery|托儿所；苗圃
+orchard|果园
+greenhouse|温室；暖房
+feign|假装；装作
+fish in troubled waters|浑水摸鱼（习语）
+staple diet|主食
+nutritious|有营养的
+affordable|负担得起的
+loom|隐约可见；迫近
+pose problems|造成问题
+contaminated|被污染的
+negotiations|谈判
+compromise|妥协；折衷
+persisted|坚持
+victorious|胜利的
+extend|延长
+reprimanded|训斥；斥责
+forged|伪造
+imitating|模仿
+duplicating|复制
+reproducing|再生产；复制
+scorching|酷热的
+mercilessly|无情地
+drenched in perspiration|浑身大汗
+uneventful|平淡无事的
+nibbling|轻咬；啃
+furiously|猛烈地；愤怒地
+bated breath|屏息以待
+reel in|收线；拉进
+consistent|一贯的；始终如一的
+efficient|高效的
+complacent|自满的
+independent|独立的
+arduous|艰巨费力的
+rugged|崎岖的
+tenacious|坚韧的
+cumbersome|笨重的
+disseminate|传播；散布
+disclose|揭露
+dispense|分配；分发
+distribute|分发
+put on|上演；穿上
+put in|投入
+put off|推迟
+put down|放下；贬低
+a bear with a sore head|脾气暴躁的人
+a fish out of water|如鱼离水，局促不安
+a snake in the grass|阴险的伪君子
+a moth to a flame|飞蛾扑火
+armed with|配备；持有
+astounded|大为震惊的
+cautioned|警告；告诫
+distress|痛苦；危难
+perish|死亡；消亡
+enforcement|执行；强制实施
+biodiversity|生物多样性
+maintenance|维护；保养
+utilisation|利用
+application|应用
+sustenance|生计；维持
+harness|利用；驾驭
+reputation|名声；名誉
+popularity|人气
+recognition|认可
+nostalgic|怀旧的
+guilty|内疚的
+thrilled|激动的
+ashamed|羞愧的
+set in|（疾病）开始降临；袭来
+set up|建立
+set off|出发；引爆
+set out|动身；着手
+assaulted|袭击；攻击
+searing|灼热的；剧烈的
+relentlessly|持续猛烈地；无情地
+savage|野蛮凶残的
+vicious|凶狠的
+tamed|被驯服的
+injured|受伤的
+enormous|巨大的
+livelihood|生计；谋生之道
+support|支持
+preservation|保存
+evicted|驱逐；赶出
+evoked|唤起
+evaded|逃避
+evolved|进化
+voluntarily|自愿地
+scarcely|几乎不
+instinctively|本能地
+consciously|有意识地
+illuminated|被照亮
+glazed|上釉的
+highlighted|着重强调；照亮
+shimmered|闪烁微光
+torrential downpour|倾盆大雨
+held off|推迟；阻挡
+held over|延期
+held in|抑制
+held against|记恨
+misinterpret|误解
+ripped from|从…强行夺走
+snatched|抢夺；抓走
+hoisted|吊起；举起
+traumatised|受心理创伤的
+confined|被禁闭的
+continuously|持续不断地
+eternally|永恒地
+persistently|坚持不懈地
+intermittently|断断续续地
+acquaintance|相识的人；泛泛之交
+confidant|知己
+companion|同伴
+friend|朋友
+ominous|不祥的
+auspicious|吉利的
+outrageous|蛮横离谱的
+incredulous|难以置信的
+salvage|抢救；打捞
+redeem|赎回；挽回
+preserve|保护；保存
+disconnect|断开
+hand in|上交
+hand up|举手；递上去
+hand out|分发
+hand over|移交
+completely|完全地
+partly|部分地
+nearly|几乎
+one-of-a-kind|独一无二的
+unique|独特的
+bizarre|奇异的
+different|不同的
+arduous|艰苦费力的
+furiously|猛烈地；拼命地
+gruelling|使人筋疲力尽的
+harsh|严酷的；刺耳的
+severe|严重的
+monotonous|单调的
+intensely|紧张地；强烈地
+angrily|愤怒地
+violently|猛烈地
+chaotically|混乱地
+shattered|粉碎；毁坏
+abolished|废除
+eradicated|根除
+eliminated|消除
+fatigue|疲惫
+lethargy|倦怠；无精打采
+weakness|虚弱
+listlessness|无精打采
+bury the hatchet|和解；言归于好
+rock the boat|捣乱；破坏现状
+hit the nail on the head|一语中的
+kill two birds with one stone|一石二鸟
+clash|冲突；争执
+conflict|矛盾冲突
+fight|打架
+struggle|斗争；挣扎
+congratulated|祝贺
+complimented|赞美
+reprimanded|训斥
+recommended|推荐
+alarmed|吃惊的；惊慌的
+frustrated|沮丧的
+embarrassed|尴尬的
+dumbfounded|目瞪口呆的
+elated|兴高采烈的
+run into|偶遇
+run for|竞选
+run around|到处跑
+run against|对抗；撞上
+pounding|（心脏）砰砰跳
+thoroughly|彻底地
+completely|完全地
+fully|充分地
+perfectly|完美地
+concentrated|集中注意力的
+focused|专注的
+aimed|旨在
+directed|指向
+replaced|替换
+substituted|取代
+recovered|恢复
+redeemed|赎回
+might|力量；威力
+grasp|抓住；理解
+clasp|紧握
+energy|精力
+instrumental|起重要作用的
+bewildered|困惑不解的
+retorted|反驳
+bragged|吹嘘
+bantered|开玩笑
+stammered|结结巴巴地说
+get along|相处融洽
+get over|克服
+get back|取回；回来
+get through|接通；熬过
+articulate|口才好的
+eloquent|雄辩的
+exuberant|精力旺盛的
+enchanting|迷人的
+enterprising|有进取心的
+aroused|激起；唤起
+piqued|激起（好奇心）
+increased|增加
+quenched|熄灭；平息
+extinguished|扑灭
+advocate|倡导者
+analyst|分析师
+authority|权威人士
+apprentice|学徒
+thrift shops|二手店；旧货店
+tattered|破旧的
+worn-out|磨损破旧的
+worn off|磨损消失
+worn away|逐渐磨损掉
+worn down|被磨损消耗
+jovial|快活的；愉快的
+optimistic|乐观的
+downcast|垂头丧气的
+boisterous|喧闹的
+rigorous|严格的；严苛的
+snuggled|依偎；紧贴
+cuddled|拥抱；依偎
+burrowed|挖掘；蜷缩钻入
+embraced|拥抱
+in record time|破纪录地快速
+before his time|超前时代
+from time to time|时不时
+on borrowed time|苟延残喘
+catching me off-guard|使我大吃一惊
+mishap|事故；灾祸
+particular|挑剔的
+steering|驾驶；掌舵
+commanding|指挥
+navigating|驾驶船只；导航
+vessel|船只
+intimidated|受到恐吓的
+spectators|观众
+opponents|对手
+competitors|竞争者
+at the eleventh hour|在最后一刻
+in the nick of time|刚好及时
+around the clock|夜以继日
+on the dot|准时
+denied|否认
+confessed|坦白
+admitted|承认
+rejected|拒绝
+adamant|固执己见的
+arrogant|傲慢的
+anxious|焦虑的
+apologetic|怀有歉意的
+frail|体弱的
+quavering|颤抖的
+wobbly|摇晃的
+shaky|发抖的
+berated|严厉责骂
+aggrieved|受委屈的
+astounded|大吃一惊的
+aggravated|被激怒的
+scarcely|几乎不
+occasionally|偶尔
+mode|方式；模式
+style|风格
+manner|方式；态度
+function|功能
+put up|张贴
+muster|鼓起（勇气）
+arouse|激起
+assemble|集合
+as bold as brass|厚脸皮的；肆无忌惮的
+as happy as a lark|非常开心
+as red as a tomato|满脸通红
+pressed for time|时间紧迫
+buying time|争取时间
+taking my time|慢慢来
+on borrowed time|苟延残喘
+prank|恶作剧
+weird|奇怪的
+unique|独特的
+rare|稀有的
+origin|来源；起因
+tossed|扔；抛
+shoved|推挤
+heaved|用力举起；猛扔
+flung|猛掷；甩
+ferociously|凶猛地
+frantically|疯狂地
+sternly|严厉地
+loudly|大声地
+inconsolably|悲痛不已地
+sketchy|简略的；不完整的
+detailed|详细的
+exhaustive|详尽彻底的
+comprehensive|全面的
+eyewitness|目击者
+account|描述；证词
+review|评论；复习
+reflection|反思
+testimonial|证明；证言
+get by|勉强维持生计
+get at|弄清楚
+get over|克服
+get away|脱身；逃离
+announced|宣布
+warned|警告
+retorted|反驳
+whispered|低声说
+radiantly|容光焕发地
+sheepishly|腼腆地；难为情地
+reassuringly|安慰地
+affectionately|亲切地`;
+const ALL = RAW.trim().split('\n').map(l => l.split('|').map(s => s.trim())).filter(p => p.length === 2 && p[0] && p[1]);
+const BANK = [];
+for (let i = 0; i < ALL.length; i += 50) BANK.push({name: `第 ${i + 1}–${Math.min(i + 50, ALL.length)} 个`, words: ALL.slice(i, i + 50)});
+const BANK_NOTE = '老师词库：P5 英语词汇表，重复出现的单词只算一次';
+
+const MIN = 60e3, HR = 36e5, DAY = 864e5;
+const INT = [5*MIN, 30*MIN, 12*HR, DAY, 2*DAY, 4*DAY, 7*DAY, 15*DAY];
+const INT_L = ['5 分钟','30 分钟','12 小时','1 天','2 天','4 天','7 天','15 天'];
+const LK = 'vocab-trainer-v1';
+const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+let S = {prog: {}, mine: [], set: {n: 10, auto: true, scope: 'all'}};
+try { const r = JSON.parse(localStorage.getItem(LK) || 'null'); if (r) { S.prog = r.prog || {}; S.mine = r.mine || []; Object.assign(S.set, r.set || {}); } } catch (e) {}
+const saveL = () => { try { localStorage.setItem(LK, JSON.stringify(S)); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+const key = w => String(w).trim().toLowerCase().replace(/\s+/g, ' ');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const listName = id => id === 'mine' ? '我的单词' : (BANK[+id.slice(1)] || {}).name || '';
+
+/* ---------- words ---------- */
+let W = new Map();
+function buildWords() {
+  W = new Map();
+  BANK.forEach((L, i) => L.words.forEach(([w, zh]) => {
+    const k = key(w);
+    if (!W.has(k)) W.set(k, {k, w, zh, lists: ['L' + i], mine: false}); else W.get(k).lists.push('L' + i);
+  }));
+  S.mine.forEach(x => {
+    const k = key(x.w);
+    if (!W.has(k)) W.set(k, {k, w: x.w, zh: x.zh, lists: ['mine'], mine: true});
+    else { const o = W.get(k); o.lists.push('mine'); o.mine = true; }
+  });
+}
+const inScope = (x, sc) => sc === 'all' || x.lists.includes(sc);
+const recs = () => Object.entries(S.prog).filter(([k]) => W.has(k));
+const dueNow = () => recs().filter(([, r]) => r.s === 'l' && r.due <= Date.now()).sort((a, b) => a[1].due - b[1].due).map(([k]) => k);
+const learning = () => recs().filter(([, r]) => r.s === 'l').sort((a, b) => a[1].due - b[1].due);
+const newIn = sc => [...W.values()].filter(x => inScope(x, sc) && !S.prog[x.k]);
+
+function fmtDue(t) {
+  const d = t - Date.now();
+  if (d <= 0) return '现在';
+  if (d < HR) return Math.ceil(d / MIN) + ' 分钟后';
+  if (d < DAY) return Math.round(d / HR) + ' 小时后';
+  return Math.round(d / DAY) + ' 天后';
+}
+
+/* ---------- account sync (db), with this-device storage as fallback ---------- */
+let DB = null, DBP = '';
+const wq = {};
+const enc = k => Array.from(k).map(c => c.codePointAt(0).toString(36)).join('-');
+function dbSet(id, data) { if (!DB) return; wq[id] = (wq[id] || Promise.resolve()).then(() => DB.doc(DBP + '/' + id).set(data)).catch(() => {}); }
+function dbDel(id) { if (!DB) return; wq[id] = (wq[id] || Promise.resolve()).then(() => DB.doc(DBP + '/' + id).delete()).catch(() => {}); }
+
+function setProg(k, rec) { rec.t = Date.now(); S.prog[k] = rec; saveL(); dbSet('p_' + enc(k), Object.assign({type: 'p', k}, rec)); }
+function delProg(k) { delete S.prog[k]; saveL(); dbDel('p_' + enc(k)); }
+function addMine(w, zh) {
+  w = w.trim().replace(/\s+/g, ' '); zh = zh.trim();
+  const k = key(w);
+  if (!w || !zh) return false;
+  if (S.mine.some(x => key(x.w) === k)) return false;
+  const x = {w, zh, t: Date.now()};
+  S.mine.push(x); saveL(); dbSet('m_' + enc(k), Object.assign({type: 'm', k}, x));
+  return true;
+}
+function delMine(k) {
+  S.mine = S.mine.filter(x => key(x.w) !== k); saveL(); dbDel('m_' + enc(k));
+  buildWords(); if (!W.has(k)) delProg(k);
+}
+
+async function initDb() {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const db = await window.claude.use('db'); if (!db) return;
+    const u = await window.claude.use('user'); if (!u) return;
+    const id = await u.id(); if (!id) return;
+    const path = 'data/users/' + id;
+    const snap = await Promise.race([db.collection(path).get(), new Promise((_, no) => setTimeout(() => no('timeout'), 10000))]);
+    DB = db; DBP = path;
+    const remote = {};
+    snap.docs.forEach(d => {
+      const v = d.data(); if (!v || !v.k) return;
+      if (v.type === 'p') {
+        remote['p' + v.k] = v.t || 0;
+        const l = S.prog[v.k];
+        if (!l || (l.t || 0) < (v.t || 0)) S.prog[v.k] = {s: v.s, st: v.st || 0, due: v.due || 0, wr: v.wr || 0, t: v.t || 0};
+      } else if (v.type === 'm') {
+        remote['m' + v.k] = 1;
+        if (!S.mine.some(x => key(x.w) === v.k)) S.mine.push({w: v.w, zh: v.zh, t: v.t || 0});
+      }
+    });
+    saveL(); buildWords(); renderAll();
+    if (!(snap.metadata && snap.metadata.fromCache)) {
+      for (const [k, r] of Object.entries(S.prog)) if (!(('p' + k) in remote) || remote['p' + k] < (r.t || 0)) dbSet('p_' + enc(k), Object.assign({type: 'p', k}, r));
+      for (const x of S.mine) { const k = key(x.w); if (!remote['m' + k]) dbSet('m_' + enc(k), Object.assign({type: 'm', k}, x)); }
+    }
+    $('bkmsg').textContent = '已登录：学习记录会自动同步到你的账号。';
+  } catch (e) { DB = null; }
+}
+
+/* ---------- speech ---------- */
+let TTS = null;
+function speak(w) {
+  const fb = () => { try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(w); u.lang = 'en-US'; u.rate = .9; s.speak(u); } catch (e) {} };
+  if (TTS) TTS.speak(w, {language: 'en', rate: .9}).catch(fb); else fb();
+}
+
+/* ---------- quiz ---------- */
+let Q = null, timer = 0;
+/* Wrong answers: never a near-synonym (shares a meaningful Chinese character), preferably the same kind of word. */
+const STOP = new Set(Array.from('的地得了被使把一不人有之者性所于以在上下中个们其而与和或等及到出为可'));
+const chars = zh => new Set(Array.from(zh.replace(/^[a-z]+\.\s*/i, '')).filter(c => /[一-鿿]/.test(c) && !STOP.has(c)));
+const kind = x => {
+  const p = (x.zh.match(/^[a-z]+\./i) || [''])[0].toLowerCase();
+  if (p) return p;
+  if (/[\s]/.test(x.w.trim())) return 'phrase';
+  const segs = x.zh.split(/[；;，,/]/).map(s => s.trim()).filter(Boolean);
+  if (/ly$/i.test(x.w) || segs.some(s => /地$/.test(s))) return 'adv';
+  if (segs.some(s => /的$/.test(s))) return 'adj';
+  return 'other';
+};
+function options(k) {
+  const x = W.get(k), xc = chars(x.zh), kx = kind(x);
+  const all = shuffle([...W.values()].filter(y => y.k !== k && y.zh !== x.zh));
+  const far = all.filter(y => { for (const c of chars(y.zh)) if (xc.has(c)) return false; return true; });
+  const pools = [far.filter(y => kind(y) === kx), far, all];
+  const pick = [];
+  for (const pool of pools) for (const y of pool) {
+    if (pick.length === 2) break;
+    if (pick.includes(y.zh)) continue;
+    if (pick.length && [...chars(y.zh)].some(c => chars(pick[0]).has(c)) && pool !== all) continue;
+    pick.push(y.zh);
+  }
+  return shuffle([x.zh, ...pick]);
+}
+function start(mode) {
+  clearTimeout(timer);
+  let ks = [];
+  if (mode === 'learn') ks = shuffle(newIn(S.set.scope).map(x => x.k)).slice(0, +S.set.n);
+  else if (mode === 'review') ks = dueNow();
+  else ks = shuffle(learning().map(([k]) => k));
+  Q = {mode, queue: ks.map(k => ({k})), i: 0, ok: 0, bad: 0, added: 0, done: 0, empty: !ks.length};
+  tab('study'); show();
+  $('card').scrollIntoView({block: 'nearest'});
+}
+const MODE_L = {learn: '学新词', review: '复习生词', practice: '额外练习'};
+function show() {
+  const c = $('card');
+  if (!Q) { c.innerHTML = welcome(); return; }
+  if (Q.empty) {
+    const msg = Q.mode === 'learn' ? ['这个范围的新词都学完了', '换一个学习范围，或者到“词库”添加自己的单词。']
+      : Q.mode === 'review' ? ['现在没有要复习的单词', nextDueText()] : ['生词本是空的', '学新词时答错或点“不认识”的单词会出现在这里。'];
+    c.innerHTML = `<p class="big">${msg[0]}</p><p class="sub">${esc(msg[1])}</p><div class="row"><button class="btn" data-act="learn">学新词</button><button class="btn alt" data-act="home">返回</button></div>`;
+    return;
+  }
+  if (Q.i >= Q.queue.length) { c.innerHTML = summary(); return; }
+  const it = Q.queue[Q.i], x = W.get(it.k);
+  if (!x) { Q.i++; show(); return; }
+  if (!Q.cur || Q.cur.idx !== Q.i) Q.cur = {idx: Q.i, opts: options(it.k), ans: null};
+  const a = Q.cur.ans, total = Q.queue.length;
+  const optsHtml = Q.cur.opts.map((o, i) => {
+    let cls = '';
+    if (a) { if (o === x.zh) cls = ' ok'; else if (a.i === i) cls = ' bad'; }
+    return `<button class="opt${cls}" data-opt="${i}"${a ? ' disabled' : ''}><kbd>${i + 1}</kbd><span>${esc(o)}</span></button>`;
+  }).join('');
+  let foot;
+  if (!a) foot = `<button class="link" data-act="dunno">不认识</button><span class="hint">按 1 2 3 作答</span>`;
+  else if (a.ok) foot = `<span class="fb ok">答对了！</span><button class="btn" data-act="next">下一个</button>`;
+  else foot = `<span class="fb bad">${a.i < 0 ? '记住它' : '答错了'}：${esc(x.w)} = ${esc(x.zh)}${it.again || Q.mode === 'practice' ? '' : '（已加入生词本）'}</span><button class="btn" data-act="next">下一个</button>`;
+  c.innerHTML = `<div class="top"><span>${MODE_L[Q.mode]}${it.again ? ' · 再练一次' : ''}</span><span>${Q.i + 1} / ${total}</span></div>
+    <div class="bar"><i style="width:${(Q.i / total * 100).toFixed(1)}%"></i></div>
+    <div class="word"><h2 lang="en">${esc(x.w)}</h2><button class="spk" data-say="${esc(x.w)}" aria-label="朗读 ${esc(x.w)}">${SPK}</button></div>
+    <div class="opts">${optsHtml}</div><div class="foot">${foot}</div>`;
+  if (a) { const n = c.querySelector('[data-act=next]'); if (n) n.focus({preventScroll: true}); }
+}
+function answer(i) {
+  if (!Q || Q.empty || Q.i >= Q.queue.length || !Q.cur || Q.cur.ans) return;
+  const it = Q.queue[Q.i], x = W.get(it.k), now = Date.now();
+  const ok = i >= 0 && Q.cur.opts[i] === x.zh;
+  Q.cur.ans = {i, ok};
+  if (!it.again) {
+    ok ? Q.ok++ : Q.bad++;
+    if (Q.mode === 'learn') {
+      if (ok) setProg(x.k, {s: 'k', st: 0, due: 0, wr: 0});
+      else { setProg(x.k, {s: 'l', st: 0, due: now + INT[0], wr: 1}); Q.added++; }
+    } else if (Q.mode === 'review') {
+      const r = S.prog[x.k] || {st: 0, wr: 0};
+      if (ok) { const st = (r.st || 0) + 1; setProg(x.k, st >= INT.length ? {s: 'm', st, due: 0, wr: r.wr || 0} : {s: 'l', st, due: now + INT[st], wr: r.wr || 0}); }
+      else setProg(x.k, {s: 'l', st: 0, due: now + INT[0], wr: (r.wr || 0) + 1});
+    }
+    if (!ok) Q.queue.push({k: x.k, again: true});
+  }
+  if (S.set.auto) speak(x.w);
+  renderStats(); show();
+  if (ok) { const at = Q.i; timer = setTimeout(() => { if (Q && Q.i === at && Q.cur && Q.cur.ans) next(); }, 1100); }
+}
+function next() { clearTimeout(timer); if (!Q) return; Q.i++; show(); }
+function summary() {
+  const n = Q.ok + Q.bad, pct = n ? Math.round(Q.ok / n * 100) : 0;
+  const d = dueNow().length;
+  let line = `答对 ${Q.ok} 个，答错 ${Q.bad} 个。`;
+  if (Q.mode === 'learn' && Q.added) line += `${Q.added} 个不熟的单词已加入生词本，5 分钟后第一次复习。`;
+  if (Q.mode === 'review') line += d ? `还有 ${d} 个要复习。` : nextDueText();
+  if (Q.mode === 'practice') line += '额外练习不改变复习计划。';
+  return `<div class="top"><span>${MODE_L[Q.mode]} · 完成</span><span>${n} / ${n}</span></div><div class="bar"><i style="width:100%"></i></div>
+    <p class="big">正确率 ${pct}%</p><p class="sub">${esc(line)}</p>
+    <div class="row">${d ? `<button class="btn" data-act="review">复习生词（${d}）</button>` : ''}<button class="btn${d ? ' alt' : ''}" data-act="learn">再学一组新词</button><button class="btn alt" data-act="book">看生词本</button></div>`;
+}
+function nextDueText() {
+  const l = learning();
+  return l.length ? `下一次复习：${fmtDue(l[0][1].due)}（${W.get(l[0][0]).w}）。` : '生词本里还没有单词。';
+}
+function welcome() {
+  const d = dueNow().length, nw = newIn(S.set.scope).length;
+  const head = d ? `有 ${d} 个生词该复习了` : nw ? '开始学新词吧' : '今天的任务完成了';
+  const sub = d ? '按时复习，记得最牢。先复习，再学新词。' : nw ? `每组 ${S.set.n} 个单词。每个单词有三个中文意思，选出正确的一个；不认识就点“不认识”，它会进入生词本。` : nextDueText();
+  return `<div class="top"><span>准备好了</span><span></span></div><div class="bar"><i style="width:0"></i></div>
+    <p class="big">${esc(head)}</p><p class="sub">${esc(sub)}</p>
+    <div class="row">${d ? `<button class="btn" data-act="review">开始复习（${d}）</button>` : ''}${nw ? `<button class="btn${d ? ' alt' : ''}" data-act="learn">学新词</button>` : ''}<button class="btn alt" data-act="bank">添加我的单词</button></div>`;
+}
+
+/* ---------- render ---------- */
+function renderStats() {
+  const all = recs();
+  const d = dueNow().length, l = all.filter(([, r]) => r.s === 'l').length, k = all.filter(([, r]) => r.s !== 'l').length;
+  $('s-due').textContent = d; $('s-learn').textContent = l; $('s-known').textContent = k; $('s-new').textContent = newIn('all').length;
+  $('a-due').textContent = d; $('a-new').textContent = newIn(S.set.scope).length;
+  $('a-next').textContent = d ? '个生词到了复习时间' : l ? '个到期 · 下一次复习：' + fmtDue(learning()[0][1].due) : '个生词要复习';
+  $('go-review').disabled = !d; $('go-review').className = d ? 'btn' : 'btn alt';
+  $('t-n').textContent = d; $('t-n').hidden = !d;
+}
+function scopeOpts(withMine) {
+  return `<option value="all">全部单词</option>` + BANK.map((L, i) => `<option value="L${i}">${esc(L.name)}</option>`).join('') + (withMine ? `<option value="mine">我的单词</option>` : '');
+}
+function renderControls() {
+  const hasMine = S.mine.length > 0;
+  if (S.set.scope === 'mine' && !hasMine) S.set.scope = 'all';
+  $('scope').innerHTML = scopeOpts(hasMine); $('scope').value = S.set.scope;
+  const bs = $('bscope').value || 'all';
+  $('bscope').innerHTML = scopeOpts(hasMine); $('bscope').value = [...$('bscope').options].some(o => o.value === bs) ? bs : 'all';
+  $('size').value = String(S.set.n); $('auto').checked = !!S.set.auto;
+  $('steps').innerHTML = INT_L.map((t, i) => `<li><i>${i + 1}</i><s style="width:${Math.max(8, Math.round(Math.log(INT[i] / MIN + 1) / Math.log(INT[7] / MIN + 1) * 100))}%"></s><span>${t}后</span></li>`).join('');
+}
+function renderBook() {
+  const l = learning();
+  $('book').innerHTML = l.length ? `<div class="scroll"><table class="stack"><thead><tr><th>单词</th><th>中文</th><th>复习进度</th><th>下次复习</th><th></th></tr></thead><tbody>` +
+    l.map(([k, r]) => { const x = W.get(k); return `<tr><td class="w" lang="en">${esc(x.w)}</td><td class="z">${esc(x.zh)}</td><td><div class="dots" title="已通过 ${r.st} / 8 次">${INT.map((_, i) => `<i class="${i < r.st ? 'on' : ''}"></i>`).join('')}</div></td><td class="due${r.due <= Date.now() ? ' now' : ''}">${fmtDue(r.due)}</td><td><div class="acts"><button class="spk sm" data-say="${esc(x.w)}" aria-label="朗读 ${esc(x.w)}">${SPK}</button><button class="btn alt sm" data-known="${esc(k)}">我会了</button></div></td></tr>`; }).join('') +
+    `</tbody></table></div>` : `<div class="empty">生词本是空的。学新词时答错或点“不认识”的单词会自动加入这里。</div>`;
+  const kn = recs().filter(([, r]) => r.s !== 'l');
+  $('known-sum').textContent = `已掌握的单词（${kn.length}）`;
+  $('known').innerHTML = kn.length ? `<div class="scroll"><table class="stack"><thead><tr><th>单词</th><th>中文</th><th></th></tr></thead><tbody>` +
+    kn.sort((a, b) => (b[1].t || 0) - (a[1].t || 0)).map(([k]) => { const x = W.get(k); return `<tr><td class="w" lang="en">${esc(x.w)}</td><td class="z">${esc(x.zh)}</td><td><div class="acts"><button class="btn alt sm" data-relearn="${esc(k)}">加回生词本</button></div></td></tr>`; }).join('') +
+    `</tbody></table></div>` : `<p class="note">还没有。</p>`;
+}
+function renderBank() {
+  const sc = $('bscope').value || 'all', q = key($('q').value || '');
+  const list = [...W.values()].filter(x => inScope(x, sc) && (!q || x.k.includes(q) || x.zh.includes($('q').value.trim())));
+  $('bankinfo').textContent = `共 ${W.size} 个单词，其中我的单词 ${S.mine.length} 个。${BANK_NOTE}。`;
+  const st = k => { const r = S.prog[k]; return !r ? '<span class="chip">新词</span>' : r.s === 'l' ? '<span class="chip l">生词本</span>' : '<span class="chip k">已掌握</span>'; };
+  $('blist').innerHTML = list.length ? `<div class="scroll"><table class="stack"><thead><tr><th>单词</th><th>中文</th><th>词表</th><th>状态</th><th></th></tr></thead><tbody>` +
+    list.map(x => `<tr><td class="w" lang="en">${esc(x.w)}</td><td class="z">${esc(x.zh)}</td><td class="note">${esc(x.lists.map(listName).join('、'))}</td><td>${st(x.k)}</td><td><div class="acts"><button class="spk sm" data-say="${esc(x.w)}" aria-label="朗读 ${esc(x.w)}">${SPK}</button>${x.mine ? `<button class="btn alt sm" data-del="${esc(x.k)}">删除</button>` : ''}</div></td></tr>`).join('') +
+    `</tbody></table></div>` : `<div class="empty">没有找到单词。</div>`;
+}
+function renderAll() { renderControls(); renderStats(); renderBook(); renderBank(); show(); }
+
+let cur = 'study';
+function tab(t) {
+  cur = t;
+  ['study', 'book', 'bank'].forEach(n => { $('t-' + n).setAttribute('aria-selected', n === t); $('p-' + n).hidden = n !== t; });
+  if (t === 'book') renderBook();
+  if (t === 'bank') renderBank();
+  if (t === 'study' && Q && Q.i >= Q.queue.length) { /* keep summary */ }
+}
+
+/* ---------- parsing bulk input ---------- */
+function parseLine(s) {
+  s = s.trim(); if (!s) return null;
+  let m = s.match(/^([A-Za-z][A-Za-z\s'’\-\.]*?)\s*[,，\t:：|=]\s*(.+)$/);
+  if (!m) m = s.match(/^([A-Za-z][A-Za-z'’\-\s]*?)\s+((?:[a-z]+\.\s*)?[^\x00-\x7F].*)$/);
+  return m ? [m[1].trim(), m[2].trim()] : null;
+}
+
+/* ---------- events ---------- */
+document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) tab(b.dataset.tab); });
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.say) { speak(t.dataset.say); return; }
+  if (t.dataset.opt) { answer(+t.dataset.opt); return; }
+  if (t.dataset.known) { const r = S.prog[t.dataset.known] || {}; setProg(t.dataset.known, {s: 'm', st: r.st || 0, due: 0, wr: r.wr || 0}); renderStats(); renderBook(); return; }
+  if (t.dataset.relearn) { const r = S.prog[t.dataset.relearn] || {}; setProg(t.dataset.relearn, {s: 'l', st: 0, due: Date.now(), wr: r.wr || 0}); renderStats(); renderBook(); return; }
+  if (t.dataset.del) { delMine(t.dataset.del); renderAll(); return; }
+  const a = t.dataset.act;
+  if (a === 'learn' || a === 'review') start(a);
+  else if (a === 'dunno') answer(-1);
+  else if (a === 'next') next();
+  else if (a === 'home') { Q = null; show(); }
+  else if (a === 'book' || a === 'bank') tab(a);
+});
+$('go-review').addEventListener('click', () => start('review'));
+$('go-learn').addEventListener('click', () => start('learn'));
+$('b-review').addEventListener('click', () => start('review'));
+$('b-practice').addEventListener('click', () => start('practice'));
+$('scope').addEventListener('change', e => { S.set.scope = e.target.value; saveL(); renderStats(); if (!Q || Q.empty || Q.i >= Q.queue.length) { Q = null; show(); } });
+$('size').addEventListener('change', e => { S.set.n = +e.target.value; saveL(); if (!Q) show(); });
+$('auto').addEventListener('change', e => { S.set.auto = e.target.checked; saveL(); });
+$('bscope').addEventListener('change', renderBank);
+$('q').addEventListener('input', renderBank);
+$('addf').addEventListener('submit', e => {
+  e.preventDefault();
+  const w = $('nw').value, z = $('nz').value;
+  if (!w.trim() || !z.trim()) { $('addmsg').textContent = '请填写英文和中文。'; return; }
+  if (W.has(key(w)) && !S.mine.some(x => key(x.w) === key(w))) { $('addmsg').textContent = `“${w.trim()}”已经在词库里了。`; return; }
+  if (addMine(w, z)) { $('addmsg').textContent = `已添加：${w.trim()}`; $('nw').value = ''; $('nz').value = ''; $('nw').focus(); buildWords(); renderAll(); }
+  else $('addmsg').textContent = `“${w.trim()}”已经添加过了。`;
+});
+$('bulkbtn').addEventListener('click', () => {
+  let ok = 0, dup = 0; const bad = [];
+  $('bulk').value.split(/\r?\n/).forEach(l => {
+    if (!l.trim()) return;
+    const p = parseLine(l); if (!p) { bad.push(l.trim()); return; }
+    if (W.has(key(p[0])) || !addMine(p[0], p[1])) dup++; else { ok++; buildWords(); }
+  });
+  buildWords(); renderAll();
+  $('bulk').value = bad.join('\n');
+  $('bulkmsg').textContent = `添加了 ${ok} 个` + (dup ? `，${dup} 个已存在` : '') + (bad.length ? `，${bad.length} 行看不懂（留在框里，请检查格式）` : '') + '。';
+});
+$('bkcopy').addEventListener('click', async () => {
+  const code = JSON.stringify({v: 1, prog: S.prog, mine: S.mine});
+  $('bk').value = code;
+  try { await navigator.clipboard.writeText(code); $('bkmsg').textContent = '备份码已复制。'; }
+  catch (e) { $('bk').select(); $('bkmsg').textContent = '备份码在框里，请手动复制。'; }
+});
+$('bkload').addEventListener('click', () => {
+  try {
+    const d = JSON.parse($('bk').value);
+    if (!d || typeof d.prog !== 'object' || !Array.isArray(d.mine)) throw 0;
+    d.mine.forEach(x => { if (x && x.w && x.zh) addMine(String(x.w), String(x.zh)); });
+    buildWords();
+    Object.entries(d.prog).forEach(([k, r]) => { if (r && ['l', 'k', 'm'].includes(r.s) && (!S.prog[k] || (S.prog[k].t || 0) < (r.t || 0))) { S.prog[k] = {s: r.s, st: +r.st || 0, due: +r.due || 0, wr: +r.wr || 0, t: +r.t || 0}; dbSet('p_' + enc(k), Object.assign({type: 'p', k}, S.prog[k])); } });
+    saveL(); renderAll(); $('bkmsg').textContent = '已恢复学习记录。';
+  } catch (e) { $('bkmsg').textContent = '备份码不正确，请重新粘贴。'; }
+});
+document.addEventListener('keydown', e => {
+  if (cur !== 'study' || !Q || (e.target.closest && e.target.closest('input,textarea,select')) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const asking = !Q.empty && Q.i < Q.queue.length && Q.cur && !Q.cur.ans;
+  if (asking && ['1', '2', '3'].includes(e.key)) { e.preventDefault(); answer(+e.key - 1); }
+  else if (!asking && Q.cur && Q.cur.ans && (e.key === 'Enter' || e.key === ' ') && Q.i < Q.queue.length) { e.preventDefault(); next(); }
+});
+
+buildWords();
+renderAll();
+setInterval(() => { renderStats(); if (cur === 'book') renderBook(); if (!Q) show(); }, 30000);
+initDb();
+(async () => { try { if (window.claude && window.claude.use) TTS = await window.claude.use('tts'); } catch (e) { TTS = null; } })();
+}
+</script>
+</body>
+</html>
