@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vocabulary trainer</title>
-<meta name="claude:search" content="An English vocabulary trainer for Chinese-speaking students. Each English word shows three Chinese meanings to choose from; missed words go into a review list scheduled on the Ebbinghaus forgetting curve (5 minutes, 30 minutes, 12 hours, 1, 2, 4, 7 and 15 days). Students can add their own words. A flashcard and spaced-repetition quiz, like a 背单词 app, with a bright yellow header and large word cards.">
+<meta name="claude:search" content="An English vocabulary trainer for Chinese-speaking students. Each English word shows three Chinese meanings to choose from; missed words go into a review list scheduled on the Ebbinghaus forgetting curve (5 minutes, 30 minutes, 12 hours, 1, 2, 4, 7 and 15 days). Each student signs up with a username and password, keeps their own word list and progress, and can log out. A flashcard and spaced-repetition quiz, like a 背单词 app, with a bright yellow header and large word cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Noto+Sans+SC:wght@400;700&display=swap">
 <style>
@@ -65,7 +65,7 @@ aside{display:grid;gap:18px}
 .task b{font-size:28px;line-height:1;display:block}
 .task span{font-size:14px;color:var(--mut)}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
-select,input[type=text],input[type=search],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+select,input[type=text],input[type=search],input[type=password],textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
 textarea{min-height:120px;resize:vertical;font-family:Lexend,"Noto Sans SC",monospace}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
@@ -98,6 +98,19 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 .bank2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(16px,3vw,32px);align-items:start}
 @media(max-width:880px){.bank2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mut);font-weight:400;font-size:13px}.stack td:empty{display:none}.acts{justify-content:flex-start}}
+.who{margin-left:auto;display:flex;align-items:center;gap:2px;padding-left:12px;white-space:nowrap;font-size:15px}
+.who b{max-width:12em;overflow:hidden;text-overflow:ellipsis}
+nav .who button{border-radius:10px;padding:10px 12px;text-decoration:underline;text-underline-offset:3px}
+.auth{position:fixed;inset:0;z-index:50;background:var(--band);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.acard{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--ink);padding:clamp(20px,4vw,36px);width:min(440px,100%);display:grid;gap:14px}
+.acard h2{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0}
+.acard p{margin:0}
+.atabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.atabs button{border:0;background:transparent;color:var(--ink);border-radius:9px;min-height:44px;font-weight:600}
+.atabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#authf{display:grid;gap:12px}
+#authf .btn{width:100%;margin-top:4px}
+.err{color:var(--bad);font-size:14px;min-height:20px;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -117,6 +130,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
     <button id="t-study" role="tab" aria-selected="true" data-tab="study">学习</button>
     <button id="t-book" role="tab" aria-selected="false" data-tab="book">生词本<span class="n" id="t-n" hidden>0</span></button>
     <button id="t-bank" role="tab" aria-selected="false" data-tab="bank">词库 · 添加单词</button>
+    <div class="who"><span class="note" id="sync"></span><span>你好，</span><b id="who"></b><button id="logout" type="button">退出登录</button></div>
   </nav>
 </header>
 
@@ -178,7 +192,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
       </details>
       <details>
         <summary>备份或换设备</summary>
-        <p class="note">学习记录保存在这台设备的浏览器里（登录后会同步到你的账号）。换电脑前，复制备份码，到新设备粘贴并点“恢复”。</p>
+        <p class="note" id="bknote">学习记录保存在这台设备的浏览器里，属于当前登录的账号。换电脑前，复制备份码，到新设备登录后粘贴并点“恢复”。</p>
         <textarea id="bk" placeholder="备份码"></textarea>
         <div class="row" style="margin-top:10px"><button class="btn alt" id="bkcopy" type="button">复制备份码</button><button class="btn alt" id="bkload" type="button">恢复</button></div>
         <div class="msg" id="bkmsg"></div>
@@ -200,8 +214,42 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 </div>
 </main>
 
+<div class="auth" id="auth" role="dialog" aria-modal="true" aria-labelledby="auth-h">
+  <div class="acard">
+    <h2 id="auth-h">背单词</h2>
+    <p class="sub" style="margin:0">登录后，你的学习记录、生词本和你添加的单词只属于你。</p>
+    <div class="atabs" role="tablist">
+      <button id="m-login" type="button" role="tab" aria-selected="true">登录</button>
+      <button id="m-signup" type="button" role="tab" aria-selected="false">注册新账号</button>
+    </div>
+    <form id="authf" novalidate>
+      <label class="f">用户名<input type="text" id="au" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="例如：Amy 或 王小明"></label>
+      <label class="f">密码<input type="password" id="ap" autocomplete="current-password" placeholder="至少 4 个字符"></label>
+      <label class="f" id="ap2w" hidden>再输入一次密码<input type="password" id="ap2" autocomplete="new-password"></label>
+      <label class="chk"><input type="checkbox" id="ashow"> 显示密码</label>
+      <label class="chk"><input type="checkbox" id="arem"> 在这台设备上保持登录</label>
+      <div class="err" id="aerr" role="alert"></div>
+      <button class="btn" type="submit" id="ago">登录</button>
+    </form>
+    <p class="note" id="anote">账号只保存在这台设备的这个浏览器里。在公用电脑上学完请点“退出登录”。忘记密码无法找回，可以注册一个新账号。</p>
+  </div>
+</div>
+
 <script>
 {
+/* ===== Online accounts =====
+   Paste your Firebase web config here (see SETUP.md), for example:
+   const FIREBASE = { apiKey: "…", authDomain: "…", projectId: "…", storageBucket: "…", messagingSenderId: "…", appId: "…" };
+   Left as null, accounts are kept in this browser only. */
+const FIREBASE = {
+  apiKey: "AIzaSyChMr78c4-wi3iVbdCLALXX1F9mJBym4V8",
+  authDomain: "vocab-trainer-15b3c.firebaseapp.com",
+  projectId: "vocab-trainer-15b3c",
+  storageBucket: "vocab-trainer-15b3c.firebasestorage.app",
+  messagingSenderId: "28590834361",
+  appId: "1:28590834361:web:aa80e60f17e162e75ad168"
+};
+
 /* ===== Teacher word bank: replace the sample lists below with your own ===== */
 /* One entry per line: English|中文. Lists of 50 are made automatically below. */
 const RAW = `sprinter|短跑运动员
@@ -985,9 +1033,22 @@ const INT_L = ['5 分钟','30 分钟','12 小时','1 天','2 天','4 天','7 天
 const LK = 'vocab-trainer-v1';
 const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 
-let S = {prog: {}, mine: [], set: {n: 10, auto: true, scope: 'all'}};
-try { const r = JSON.parse(localStorage.getItem(LK) || 'null'); if (r) { S.prog = r.prog || {}; S.mine = r.mine || []; Object.assign(S.set, r.set || {}); } } catch (e) {}
-const saveL = () => { try { localStorage.setItem(LK, JSON.stringify(S)); } catch (e) {} };
+/* Each account's data lives under its own key: vocab-trainer-v1:<username> */
+const fresh = () => ({prog: {}, mine: [], set: {n: 10, auto: true, scope: 'all'}});
+let S = fresh(), USER = null;
+function loadUser(u) {
+  S = fresh();
+  try { const r = JSON.parse(localStorage.getItem(LK + ':' + u) || 'null'); if (r) { S.prog = r.prog || {}; S.mine = r.mine || []; Object.assign(S.set, r.set || {}); } } catch (e) {}
+}
+let setTimer = 0, lastSet = '';
+const saveL = () => {
+  if (!USER) return;
+  if (FIREBASE) {
+    const js = JSON.stringify(S.set); if (js === lastSet) return;
+    clearTimeout(setTimer); setTimer = setTimeout(() => { lastSet = js; cloudWrite({set: S.set}); }, 800); return;
+  }
+  try { localStorage.setItem(LK + ':' + USER, JSON.stringify(S)); } catch (e) {}
+};
 
 const $ = id => document.getElementById(id);
 const key = w => String(w).trim().toLowerCase().replace(/\s+/g, ' ');
@@ -1023,12 +1084,27 @@ function fmtDue(t) {
   return Math.round(d / DAY) + ' 天后';
 }
 
-/* ---------- account sync (db), with this-device storage as fallback ---------- */
-let DB = null, DBP = '';
-const wq = {};
-const enc = k => Array.from(k).map(c => c.codePointAt(0).toString(36)).join('-');
-function dbSet(id, data) { if (!DB) return; wq[id] = (wq[id] || Promise.resolve()).then(() => DB.doc(DBP + '/' + id).set(data)).catch(() => {}); }
-function dbDel(id) { if (!DB) return; wq[id] = (wq[id] || Promise.resolve()).then(() => DB.doc(DBP + '/' + id).delete()).catch(() => {}); }
+/* ---------- online saving: one Firestore document per student, users/<uid> ---------- */
+const enc = k => k;
+let CLOUD = null, REF = null, unsub = null, pending = 0;
+function syncNote(t) { const n = $('sync'); if (n) n.textContent = t; }
+function cloudWrite(obj) {
+  if (!REF) return;
+  pending++; syncNote('保存中…');
+  REF.set(Object.assign(obj, {updated: firebase.firestore.FieldValue.serverTimestamp()}), {merge: true})
+    .then(() => { if (!--pending) syncNote('已保存'); })
+    .catch(() => { pending = Math.max(0, pending - 1); syncNote('保存失败，请检查网络'); });
+}
+function dbSet(id, data) {
+  if (!REF) return;
+  if (id.startsWith('p_')) { const {type, k, ...rec} = data; cloudWrite({prog: {[k]: rec}}); }
+  else if (id.startsWith('m_')) cloudWrite({mine: S.mine});
+}
+function dbDel(id) {
+  if (!REF) return;
+  if (id.startsWith('p_')) REF.update(new firebase.firestore.FieldPath('prog', id.slice(2)), firebase.firestore.FieldValue.delete()).catch(() => syncNote('保存失败，请检查网络'));
+  else if (id.startsWith('m_')) cloudWrite({mine: S.mine});
+}
 
 function setProg(k, rec) { rec.t = Date.now(); S.prog[k] = rec; saveL(); dbSet('p_' + enc(k), Object.assign({type: 'p', k}, rec)); }
 function delProg(k) { delete S.prog[k]; saveL(); dbDel('p_' + enc(k)); }
@@ -1046,34 +1122,198 @@ function delMine(k) {
   buildWords(); if (!W.has(k)) delProg(k);
 }
 
-async function initDb() {
-  try {
-    if (!window.claude || !window.claude.use) return;
-    const db = await window.claude.use('db'); if (!db) return;
-    const u = await window.claude.use('user'); if (!u) return;
-    const id = await u.id(); if (!id) return;
-    const path = 'data/users/' + id;
-    const snap = await Promise.race([db.collection(path).get(), new Promise((_, no) => setTimeout(() => no('timeout'), 10000))]);
-    DB = db; DBP = path;
-    const remote = {};
-    snap.docs.forEach(d => {
-      const v = d.data(); if (!v || !v.k) return;
-      if (v.type === 'p') {
-        remote['p' + v.k] = v.t || 0;
-        const l = S.prog[v.k];
-        if (!l || (l.t || 0) < (v.t || 0)) S.prog[v.k] = {s: v.s, st: v.st || 0, due: v.due || 0, wr: v.wr || 0, t: v.t || 0};
-      } else if (v.type === 'm') {
-        remote['m' + v.k] = 1;
-        if (!S.mine.some(x => key(x.w) === v.k)) S.mine.push({w: v.w, zh: v.zh, t: v.t || 0});
-      }
-    });
-    saveL(); buildWords(); renderAll();
-    if (!(snap.metadata && snap.metadata.fromCache)) {
-      for (const [k, r] of Object.entries(S.prog)) if (!(('p' + k) in remote) || remote['p' + k] < (r.t || 0)) dbSet('p_' + enc(k), Object.assign({type: 'p', k}, r));
-      for (const x of S.mine) { const k = key(x.w); if (!remote['m' + k]) dbSet('m_' + enc(k), Object.assign({type: 'm', k}, x)); }
+/* ---------- accounts (stored in this browser; passwords are kept only as salted hashes) ---------- */
+const AK = 'vocab-trainer-accounts-v1', SK = 'vocab-trainer-session';
+const loadAcc = () => { try { return JSON.parse(localStorage.getItem(AK) || 'null') || {users: {}}; } catch (e) { return {users: {}}; } };
+const saveAcc = a => { try { localStorage.setItem(AK, JSON.stringify(a)); return true; } catch (e) { return false; } };
+const ukey = u => u.trim().toLowerCase();
+const hex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+/* Plain-JS SHA-256 for browsers without crypto.subtle (pages served over plain http). */
+function sha256(str) {
+  const s = unescape(encodeURIComponent(str)), rr = (v, n) => (v >>> n) | (v << (32 - n));
+  const P = 2 ** 32, H = [], K = [], comp = {};
+  for (let c = 2, n = 0; n < 64; c++) if (!comp[c]) { for (let i = 0; i < 313; i += c) comp[i] = 1; H[n] = (c ** .5 * P) | 0; K[n++] = (c ** (1 / 3) * P) | 0; }
+  let m = s + '\x80'; while (m.length % 64 - 56) m += '\x00';
+  const w = []; for (let i = 0; i < m.length; i++) w[i >> 2] |= m.charCodeAt(i) << ((3 - i) % 4) * 8;
+  w.push((s.length * 8 / P) | 0, s.length * 8);
+  let h = H.slice(0, 8);
+  for (let j = 0; j < w.length;) {
+    const x = w.slice(j, j += 16), o = h; h = h.slice(0, 8);
+    for (let i = 0; i < 64; i++) {
+      const a = h[0], e = h[4], x15 = x[i - 15], x2 = x[i - 2];
+      if (i >= 16) x[i] = (x[i - 16] + (rr(x15, 7) ^ rr(x15, 18) ^ (x15 >>> 3)) + x[i - 7] + (rr(x2, 17) ^ rr(x2, 19) ^ (x2 >>> 10))) | 0;
+      const t1 = h[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & h[5]) ^ (~e & h[6])) + K[i] + x[i];
+      const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+      h = [(t1 + t2) | 0].concat(h); h[4] = (h[4] + t1) | 0;
     }
-    $('bkmsg').textContent = '已登录：学习记录会自动同步到你的账号。';
-  } catch (e) { DB = null; }
+    for (let i = 0; i < 8; i++) h[i] = (h[i] + o[i]) | 0;
+  }
+  return h.slice(0, 8).map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+}
+async function hashPw(pw, salt, alg) {
+  if (alg === 'pbkdf2') {
+    const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    return hex(await crypto.subtle.deriveBits({name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: 100000, hash: 'SHA-256'}, km, 256));
+  }
+  let h = salt + pw; for (let i = 0; i < 3000; i++) h = sha256(salt + h); return h;
+}
+const canPbkdf2 = () => !!(window.crypto && crypto.subtle && crypto.subtle.importKey);
+const newSalt = () => { const a = new Uint8Array(16); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 256); return hex(a); };
+
+let mode = 'login';
+function setMode(m) {
+  mode = m;
+  $('m-login').setAttribute('aria-selected', m === 'login'); $('m-signup').setAttribute('aria-selected', m === 'signup');
+  $('ap2w').hidden = m === 'login'; $('ago').textContent = m === 'login' ? '登录' : '注册并开始学习';
+  $('ap').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+  $('aerr').textContent = '';
+}
+function lock(on) {
+  $('auth').hidden = !on;
+  document.querySelector('header').inert = on; document.querySelector('main').inert = on;
+  if (on) setTimeout(() => ($('au').value ? $('ap') : $('au')).focus(), 0);
+}
+function showApp(name) {
+  buildWords(); Q = null; tab('study'); renderAll();
+  $('who').textContent = name;
+  $('ap').value = ''; $('ap2').value = '';
+  lock(false);
+}
+function enter(name, remember) {
+  USER = ukey(name);
+  try { sessionStorage.setItem(SK, USER); } catch (e) {}
+  try { if (remember) localStorage.setItem(SK, USER); else localStorage.removeItem(SK); } catch (e) {}
+  loadUser(USER); showApp(name);
+}
+async function logout() {
+  clearTimeout(setTimer); if (FIREBASE && REF) cloudWrite({set: S.set}); else saveL();
+  clearTimeout(timer);
+  try { sessionStorage.removeItem(SK); localStorage.removeItem(SK); } catch (e) {}
+  try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+  if (unsub) { unsub(); unsub = null; }
+  REF = null; USER = null; S = fresh(); Q = null; buildWords(); tab('study'); renderAll(); syncNote('');
+  $('au').value = ''; $('ap').value = ''; $('ap2').value = ''; $('arem').checked = false;
+  setMode('login'); lock(true);
+  if (CLOUD) try { await CLOUD.auth.signOut(); } catch (e) {}
+}
+
+/* ---------- online accounts (Firebase): username + password, data saved per student ---------- */
+const FBV = '10.12.2';
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.appendChild(s); });
+/* Firebase signs in with an e-mail address, so each username is turned into a made-up address that is never e-mailed. */
+function toEmail(name) {
+  const k = ukey(name);
+  if (/^[a-z0-9][a-z0-9_-]*$/.test(k)) return 'a-' + k + '@students.example.com';
+  const b = new TextEncoder().encode(k);
+  if (b.length > 30) return null;
+  return 'u-' + Array.from(b, x => x.toString(16).padStart(2, '0')).join('') + '@students.example.com';
+}
+function authMsg(code) {
+  return ({
+    'auth/email-already-in-use': '这个用户名已经有人用了，请换一个，或者直接登录。',
+    'auth/invalid-credential': '用户名或密码不对，请再试一次。',
+    'auth/invalid-login-credentials': '用户名或密码不对，请再试一次。',
+    'auth/wrong-password': '用户名或密码不对，请再试一次。',
+    'auth/user-not-found': '用户名或密码不对，请再试一次。',
+    'auth/weak-password': '密码至少要 6 个字符。',
+    'auth/too-many-requests': '尝试次数太多，请过几分钟再试。',
+    'auth/network-request-failed': '连不上网络，请检查网络后再试。',
+    'auth/operation-not-allowed': '老师还没有在 Firebase 里打开“电子邮件/密码”登录。',
+    'auth/user-disabled': '这个账号已被停用，请联系老师。'
+  })[code] || (/api-key|invalid-api|configuration|app-not-authorized|unauthorized-domain/.test(code || '') ? 'Firebase 设置不对，请老师检查 index.html 里的 FIREBASE 设置。' : '出错了，请再试一次。');
+}
+let pendingSignup = null;
+async function initCloud() {
+  $('ago').disabled = true; $('aerr').textContent = '';
+  $('anote').textContent = '正在连接…';
+  try {
+    for (const m of ['app', 'auth', 'firestore']) await loadScript(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}-compat.js`);
+    firebase.initializeApp(FIREBASE);
+    CLOUD = {auth: firebase.auth(), db: firebase.firestore()};
+  } catch (e) {
+    $('aerr').textContent = '连不上服务器，请检查网络后刷新页面。';
+    $('anote').textContent = ''; return;
+  }
+  $('anote').textContent = '账号保存在网上，在任何电脑、平板或手机上都能登录。请记住你的密码；忘记了请告诉老师。在公用电脑上学完请点“退出登录”。';
+  $('ago').disabled = false;
+  CLOUD.auth.onAuthStateChanged(u => { if (u) startCloud(u).catch(() => { $('aerr').textContent = '读取学习记录失败，请刷新页面再试。'; CLOUD.auth.signOut(); }); else if (!USER) lock(true); });
+}
+function applyRemote(v) {
+  S = fresh();
+  S.prog = v.prog || {}; S.mine = Array.isArray(v.mine) ? v.mine : []; Object.assign(S.set, v.set || {});
+  lastSet = JSON.stringify(S.set);
+}
+async function startCloud(user) {
+  const ref = CLOUD.db.collection('users').doc(user.uid);
+  const snap = await ref.get();
+  let name;
+  if (!snap.exists) {
+    const p = pendingSignup && pendingSignup.email === user.email ? pendingSignup : null;
+    name = p ? p.name : user.email.split('@')[0];
+    const d = p ? p.data : fresh();
+    await ref.set({name, prog: d.prog, mine: d.mine, set: d.set, created: firebase.firestore.FieldValue.serverTimestamp()});
+    S = d;
+  } else { const v = snap.data(); name = v.name || user.email.split('@')[0]; applyRemote(v); }
+  pendingSignup = null;
+  REF = ref; USER = user.uid;
+  showApp(name); syncNote('已保存');
+  /* Keep this page in step with changes made on another device. */
+  unsub = ref.onSnapshot(s => {
+    if (!s.exists || s.metadata.hasPendingWrites || REF !== ref) return;
+    applyRemote(s.data()); buildWords(); renderControls(); renderStats();
+    if (cur === 'book') renderBook(); if (cur === 'bank' && !document.activeElement.closest('#p-bank')) renderBank(); if (!Q) show();
+  }, () => syncNote('同步中断，请刷新页面'));
+}
+async function submitCloud(name, pw, err) {
+  const email = toEmail(name);
+  if (!email) { err.textContent = '用户名太长了（中文最多 10 个字）。'; return; }
+  if (pw.length < 6) { err.textContent = '密码至少要 6 个字符。'; $('ap').focus(); return; }
+  if (mode === 'signup' && pw !== $('ap2').value) { err.textContent = '两次输入的密码不一样。'; $('ap2').focus(); return; }
+  const P = firebase.auth.Auth.Persistence;
+  await CLOUD.auth.setPersistence($('arem').checked ? P.LOCAL : P.SESSION);
+  if (mode === 'signup') {
+    /* A student who already studied in this browser keeps that progress in the new online account. */
+    let data = fresh();
+    try { const r = JSON.parse(localStorage.getItem(LK + ':' + ukey(name)) || 'null'); if (r) { data.prog = r.prog || {}; data.mine = r.mine || []; Object.assign(data.set, r.set || {}); } } catch (x) {}
+    pendingSignup = {email, name, data};
+    await CLOUD.auth.createUserWithEmailAndPassword(email, pw);
+  } else await CLOUD.auth.signInWithEmailAndPassword(email, pw);
+}
+
+async function submitAuth(e) {
+  e.preventDefault();
+  const name = $('au').value.trim().replace(/\s+/g, ' '), pw = $('ap').value, k = ukey(name), err = $('aerr');
+  err.textContent = '';
+  if (!name) { err.textContent = '请输入用户名。'; $('au').focus(); return; }
+  if (FIREBASE) {
+    if (!CLOUD) return;
+    $('ago').disabled = true;
+    try { await submitCloud(name, pw, err); }
+    catch (x) { pendingSignup = null; err.textContent = authMsg(x && x.code); }
+    finally { $('ago').disabled = false; }
+    return;
+  }
+  if (pw.length < 4) { err.textContent = '密码至少要 4 个字符。'; $('ap').focus(); return; }
+  const acc = loadAcc();
+  $('ago').disabled = true;
+  try {
+    if (mode === 'signup') {
+      if (acc.users[k]) { err.textContent = '这个用户名已经有人用了，请换一个，或者直接登录。'; return; }
+      if (pw !== $('ap2').value) { err.textContent = '两次输入的密码不一样。'; $('ap2').focus(); return; }
+      const alg = canPbkdf2() ? 'pbkdf2' : 'sha', salt = newSalt();
+      const first = !Object.keys(acc.users).length;
+      acc.users[k] = {name, salt, alg, hash: await hashPw(pw, salt, alg), created: Date.now()};
+      if (!saveAcc(acc)) { err.textContent = '这个浏览器不能保存数据（可能是无痕模式），无法注册。'; return; }
+      /* Progress saved before accounts existed goes to the first account made in this browser. */
+      if (first) { try { const old = localStorage.getItem(LK); if (old && !localStorage.getItem(LK + ':' + k)) { localStorage.setItem(LK + ':' + k, old); localStorage.removeItem(LK); } } catch (x) {} }
+      enter(name, $('arem').checked);
+    } else {
+      const u = acc.users[k];
+      if (!u || (await hashPw(pw, u.salt, u.alg)) !== u.hash) { err.textContent = '用户名或密码不对，请再试一次。'; $('ap').select(); return; }
+      enter(u.name, $('arem').checked);
+    }
+  } catch (x) { err.textContent = '出错了，请再试一次。'; }
+  finally { $('ago').disabled = false; }
 }
 
 /* ---------- speech ---------- */
@@ -1319,16 +1559,32 @@ $('bkload').addEventListener('click', () => {
   } catch (e) { $('bkmsg').textContent = '备份码不正确，请重新粘贴。'; }
 });
 document.addEventListener('keydown', e => {
-  if (cur !== 'study' || !Q || (e.target.closest && e.target.closest('input,textarea,select')) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!USER || cur !== 'study' || !Q || (e.target.closest && e.target.closest('input,textarea,select')) || e.ctrlKey || e.metaKey || e.altKey) return;
   const asking = !Q.empty && Q.i < Q.queue.length && Q.cur && !Q.cur.ans;
   if (asking && ['1', '2', '3'].includes(e.key)) { e.preventDefault(); answer(+e.key - 1); }
   else if (!asking && Q.cur && Q.cur.ans && (e.key === 'Enter' || e.key === ' ') && Q.i < Q.queue.length) { e.preventDefault(); next(); }
 });
 
+$('authf').addEventListener('submit', submitAuth);
+$('m-login').addEventListener('click', () => setMode('login'));
+$('m-signup').addEventListener('click', () => setMode('signup'));
+$('ashow').addEventListener('change', e => { $('ap').type = $('ap2').type = e.target.checked ? 'text' : 'password'; });
+$('logout').addEventListener('click', logout);
+
 buildWords();
 renderAll();
-setInterval(() => { renderStats(); if (cur === 'book') renderBook(); if (!Q) show(); }, 30000);
-initDb();
+setInterval(() => { if (!USER) return; renderStats(); if (cur === 'book') renderBook(); if (!Q) show(); }, 30000);
+if (FIREBASE) {
+  $('ap').placeholder = '至少 6 个字符';
+  $('bknote').textContent = '你的学习记录已经自动保存在网上，换电脑或手机时直接登录就可以。备份码只是额外的保险。';
+  setMode('login'); lock(true); initCloud();
+} else {
+  let s = null;
+  try { s = sessionStorage.getItem(SK) || localStorage.getItem(SK); } catch (e) {}
+  const u = s && loadAcc().users[s];
+  if (u) { let rem = false; try { rem = localStorage.getItem(SK) === s; } catch (e) {} enter(u.name, rem); }
+  else { setMode(Object.keys(loadAcc().users).length ? 'login' : 'signup'); lock(true); }
+}
 (async () => { try { if (window.claude && window.claude.use) TTS = await window.claude.use('tts'); } catch (e) { TTS = null; } })();
 }
 </script>
