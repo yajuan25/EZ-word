@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vocabulary trainer</title>
+<title>背单词（新加坡名一教育）</title>
 <meta name="claude:search" content="An English vocabulary trainer for Chinese-speaking students. Each English word shows three Chinese meanings to choose from; missed words go into a review list scheduled on the Ebbinghaus forgetting curve (5 minutes, 30 minutes, 12 hours, 1, 2, 4, 7 and 15 days). Each student signs up with a username and password, keeps their own word list and progress, and can log out. A flashcard and spaced-repetition quiz, like a 背单词 app, with a bright yellow header and large word cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Noto+Sans+SC:wght@400;700&display=swap">
@@ -19,6 +19,9 @@ header{background:var(--band);color:var(--bink);padding-top:clamp(20px,3vw,36px)
 header .in{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
 h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
 h1 small{display:block;font-size:17px;font-weight:400;letter-spacing:0;margin-top:8px;opacity:.85}
+.nw{white-space:nowrap;display:inline-block}
+.contact{margin:8px 0 0;font-size:14px;line-height:1.45}
+.tag{margin:4px 0 0;font-size:15px;opacity:.85}
 .stats{display:flex;gap:clamp(16px,3vw,36px);flex-wrap:wrap}
 .stat b{display:block;font-size:clamp(26px,3.4vw,38px);line-height:1;font-weight:700}
 .stat span{font-size:14px}
@@ -124,7 +127,11 @@ nav .who button{border-radius:10px;padding:10px 12px;text-decoration:underline;t
 <body>
 <header class="band">
   <div class="in">
-    <h1>背单词<small>Vocabulary trainer · 选出正确的中文意思</small></h1>
+    <div>
+      <h1>背单词<span class="nw">（新加坡名一教育）</span></h1>
+      <p class="contact">WeChat 282460345 or xie1987920106. 169A Thomson Road, Goldhill Shopping Center, S307621.</p>
+      <p class="tag">Vocabulary trainer · 选出正确的中文意思</p>
+    </div>
     <div class="stats">
       <div class="stat"><b id="s-due">0</b><span>现在要复习</span></div>
       <div class="stat"><b id="s-learn">0</b><span>生词本</span></div>
@@ -224,7 +231,7 @@ nav .who button{border-radius:10px;padding:10px 12px;text-decoration:underline;t
 
 <div class="auth" id="auth" role="dialog" aria-modal="true" aria-labelledby="auth-h">
   <div class="acard">
-    <h2 id="auth-h">背单词</h2>
+    <h2 id="auth-h">背单词<span class="nw">（新加坡名一教育）</span></h2>
     <p class="sub" style="margin:0">登录后，你的学习记录、生词本和你添加的单词只属于你。</p>
     <div class="atabs" role="tablist">
       <button id="m-login" type="button" role="tab" aria-selected="true">登录</button>
