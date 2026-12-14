@@ -63,8 +63,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 aside{display:grid;gap:18px}
 .panel{border:2px solid var(--line);border-radius:18px;padding:20px}
 .panel h3{margin:0 0 12px;font-size:18px}
-.books{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.bk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:56px;font-weight:700;font-size:17px;text-align:left}
+.books{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 10px;min-height:56px;font-weight:700;font-size:16px;text-align:left;white-space:nowrap;min-width:0}
 .bk small{font-weight:400;font-size:13px;color:var(--mut)}
 .bk:hover{border-color:var(--ink)}
 .bk.on{border-color:var(--ink);background:var(--band);color:var(--bink)}
@@ -2668,7 +2668,990 @@ yourself|pron. 你自己
 zero|n. 零
 zoo|n. 动物园`;
 /* Word books. Each group in BANK keeps the id L<index>; P5 groups come first so older saved choices still match. */
-const BOOKS = [{id: 'P5', name: 'P5 词汇'}, {id: 'KET', name: 'KET 词汇'}];
+const RAW_P6 = `
+wrong|错误的
+feeble|虚弱无力的
+unlikely|不太可能的
+impossible|不可能的
+steadily|稳定地
+securely|牢固地
+speedily|快速地
+stealthily|悄悄地，隐秘地
+conflict|冲突
+tension|（人际关系）紧张
+unhappiness|不开心，苦恼
+disagreement|意见不合，分歧
+candid|坦率直言的
+inspiring|鼓舞人心的
+talkative|健谈的
+optimistic|乐观的
+fell through|（计划）落空、失败
+fell behind|落后
+fell away|脱落，渐渐消失
+fell out|闹翻；脱落
+help|帮助
+ready|准备好的
+support|支持
+challenge|挑战
+hatred|憎恨
+enemy|敌人
+downfall|垮台，衰败
+weakness|弱点
+determination|决心
+responsibility|责任
+patience|耐心
+courage|勇气
+enthusiastically|热情地
+strenuously|费力地、刻苦地
+carefully|仔细地
+wearily|疲惫地
+scary|吓人的
+boring|无聊的
+painful|痛苦的
+demanding|费力的、要求高的
+ages|年龄
+heirs|继承人
+ancestors|祖先
+generations|世代、一代人
+bolted|狂奔
+paced|踱步
+strolled|悠闲散步
+trudged|艰难跋涉
+life|生活
+ends|终点
+ways|方式
+means|财力，收入
+brought along|带来
+brought about|导致，引起
+brought across|使理解
+brought around|说服；使苏醒
+barely|几乎不
+quietly|安静地
+highly|高度地
+remarkably|显著地，非凡地
+intriguing|引人好奇的
+appealing|吸引人的
+fascinating|迷人的
+depressing|令人沮丧的
+rashly|鲁莽地
+hastily|匆忙地
+suddenly|突然地
+frenziedly|疯狂地
+wind|风
+dim|昏暗的
+deserted|空无一人的
+abandoned|被抛弃的
+stood|站立
+halted|停下
+retreated|后退
+proceeded|继续前进
+sympathy|同情
+kindness|善意
+recognition|认出
+appreciation|感激；欣赏
+defaced|损毁外观
+tarnished|玷污（名声）
+smudged|弄脏（污渍）
+disfigured|使毁容
+infallible|永无过失的
+invincible|不可战胜的
+incredible|难以置信的
+indispensable|不可或缺的
+wind on|继续卷动
+wind up|停业，结束
+wind off|解开
+wind down|逐步缩减；放松
+pathetic|可悲的
+worthy|值得的
+fruitful|有成效的
+futile|徒劳的
+dilemma|进退两难
+problem|问题
+chaos|混乱
+plight|困境，苦境
+vices|恶习
+tricks|诡计
+antics|滑稽胡闹的举动
+quirks|怪癖
+invariably|总是，一成不变地
+regularly|定期地
+habitually|习惯性地
+periodically|周期性地
+only|仅仅
+main|主要的
+crucial|至关重要的
+original|原本的
+forced|被迫的
+obliged|有义务的
+ordered|命令
+persuaded|劝说
+attack|攻击
+advice|建议
+rebuke|斥责
+restraint|克制
+inappropriate|不恰当的
+inexpensive|不贵的
+insensitive|迟钝的
+inaccurate|不准确的
+weak|虚弱的
+trivial|琐碎的，无意义的
+minute|微小的
+reckless|鲁莽的
+ambiguous|模棱两可的
+suspicious|可疑的
+malicious|恶意的
+guilty|内疚的；有罪的
+cut up|切碎
+cut off|切断
+cut out|剪下；停止
+cut down|削减
+cut corners|偷工减料
+bite the bullet|硬着头皮做
+beat around the bush|拐弯抹角
+go on a wild-goose chase|白费功夫
+frequently|频繁地
+continuously|持续不断地
+permanently|永久地
+occasionally|偶尔
+stop|停下
+arrive|到达
+emerge|浮现
+approach|靠近
+recall|回忆起
+function|起作用
+reveal|露出
+publicise|公开
+remind|提醒
+recount|详细叙述
+reminisce|追忆缅怀
+poised|沉着镇静的
+peaceful|平和的
+certain|确信的
+calm|冷静的
+relaxed|放松的
+guiltless|无愧疚的
+careless|粗心的
+pointless|无意义的
+undeniable|无可否认的
+concernedly|关切地
+slowly|缓慢地
+seriously|严肃地
+maliciously|恶意地
+debate|辩论
+refuse|拒绝
+concede|让步
+suppress|镇压
+admiration|钦佩
+affection|喜爱
+aggression|侵略
+anticipation|期待
+useful|有用的
+popular|受欢迎的
+enriching|丰富的
+successful|成功的
+debut|首次推出，首发
+display|展示
+delivery|递送
+dispersal|分散
+eager|热切渴望的
+agitated|焦躁不安的
+decisive|果断的
+influential|有影响力的
+misled|误导
+rejected|拒绝，拒之门外
+despised|鄙视
+neglected|忽视
+steep|（价格）过高的
+logical|合乎逻辑的
+decent|合适的，尚可的
+rational|理性的
+culprits|犯事者
+abusers|滥用者
+suspects|嫌疑人
+offenders|违法者
+pick on|欺负
+pick up|学会；捡起
+pick off|摘掉
+pick out|挑选出
+rush|一阵匆忙
+climb|爬升
+surge|激增
+boost|推动增长
+acceptably|可接受地
+accurately|准确地
+adequately|充分地
+appropriately|适当地
+hair-raising|令人毛骨悚然的
+nerve-racking|令人极度紧张的
+gut-wrenching|令人悲痛的
+heart-stopping|惊心动魄的
+betray|背叛
+explain|解释
+disclose|透露，公开
+uncover|揭露（秘密）
+rapidly|快速地
+directly|直接地
+punctually|准时地
+immediately|立刻
+flipped|翻阅（书页）
+combed|仔细搜寻
+searched|搜索
+rummaged|翻找
+taking|拿
+having|带有，写有
+posting|张贴
+keeping|保存
+aimed at|旨在
+gone after|追逐
+looked for|寻找
+enquired about|询问
+insist|坚持
+bargain|讨价还价
+disagree|不同意
+compromise|妥协
+recklessly|鲁莽地
+unwittingly|无意地
+intentionally|故意地
+spontaneously|自发地
+turn in|上交
+turn up|出现；调大
+turn out|结果是，证明
+turn over|翻转
+risky|有风险的
+appalling|骇人听闻的
+destructive|破坏性的
+invigorating|使人精力充沛的
+out of the woods|脱离险境
+out of the picture|不再参与
+out of the running|退出竞争
+out of the question|不可能
+recognise|认出
+clear|清楚的
+specific|具体的
+thorough|彻底的
+beneficial|有益的
+minimal|最小限度的
+adequate|足够的
+moderate|适度的
+excessive|过度的
+cut in|插嘴
+effect|效果
+result|结果
+likelihood|可能性
+consequence|后果
+strained|（体力）透支的，紧绷的
+satisfied|满意的
+spectacular|壮观的
+spontaneous|自发的
+carry on|继续
+carry off|成功完成；夺走
+carry out|执行
+carry through|贯彻到底
+mangled|被损毁变形的
+dilapidated|破旧失修的
+remarkable|非凡的
+picturesque|风景如画的
+grief|悲痛
+remorse|懊悔，自责
+compassion|怜悯
+bent backwards|竭尽全力
+let their hair down|放松，无拘无束
+burnt their fingers|吃了亏，吸取教训
+gave the cold shoulder|冷淡对待
+instantly|立刻
+furiously|狂怒地
+excitedly|兴奋地
+relentlessly|不停歇地
+regretful|懊悔的
+worrying|令人担忧的
+gratifying|令人欣慰的
+bent over|弯腰
+leaned back|向后靠
+got prepared|做好准备
+crouched down|蹲下
+zest|热情，兴致
+anxiety|焦虑
+satisfaction|满足
+hopefulness|满怀希望
+joked|开玩笑
+argued|争论
+gossiped|闲聊八卦
+discussed|讨论
+get by|勉强度日
+get round|解决（难题）；绕过
+get away with|侥幸逃脱
+get along with|相处融洽
+stunning|极美的，令人震惊的
+ravishing|极其迷人的
+bedazzling|耀眼的
+rubble|碎石瓦砾
+carnage|大屠杀
+leftovers|剩余物
+wreckage|（失事）残骸
+impatient|不耐烦的
+impulsive|冲动的
+impromptu|即兴的
+immediate|立即的
+attentive|专心的
+abashed|羞愧的
+awkward|尴尬的
+apprehensive|担忧的，不安的
+slipped|滑倒
+dropped|掉下
+plunged|猛跌，坠入
+descended|下降
+disregard|漠视
+indifference|冷漠
+nonchalance|若无其事
+unawareness|无知觉，浑然不知
+flung|猛扔
+swept|卷走，冲走
+nudged|轻推
+bumped|碰撞
+twisted|扭曲的
+falsified|伪造的
+crooked|弯曲的
+magnified|放大的
+unwary|毫无防备的
+unalarmed|不惊慌的
+undeterred|毫不气馁的
+unimpressed|无动于衷的
+deletion|删除
+discharge|排放；解雇
+demolition|拆除（建筑）
+disintegration|瓦解，解体
+come apart|破碎
+come along|进展；过来
+come across|被理解；偶遇
+come around|苏醒；到访
+one piece|完整一块
+two minds|犹豫不决
+a million years|很久很久
+ones and twos|三三两两
+trimmed|修剪
+subsided|消退，减弱
+dissolved|溶解
+weakened|（力量）变弱
+exposed|暴露于
+disclosed|揭露
+concealed|隐藏
+unmasked|揭穿真面目
+think|思考
+suggest|建议
+brainstorm|头脑风暴
+investigate|调查
+spotted|看见，发现
+inspected|检查
+witnessed|目击
+overlooked|忽视
+urgently|紧急地
+deliberately|故意地
+consciously|有意识地
+critically|批判地；危急地
+indifferently|冷漠地
+queried|质疑
+lectured|训斥，说教
+punished|惩罚
+addressed|对……说话
+frugal|节俭的
+lavish|奢华的
+sparing|节约的；少量的
+modest|朴素的；谦虚的
+harmless|无害的
+hazardous|危险的
+unoffending|无冒犯的
+unfavourable|不利的
+evicted|驱逐（出房屋）
+eliminated|淘汰
+discharged|释放；解雇
+disqualified|取消资格
+story|故事
+history|历史
+mystery|谜，神秘事件
+memory|记忆
+clearly|清楚地
+evidently|显然地
+apparently|看来，似乎
+supposedly|据称，据说
+imagined|想象
+concluded|得出结论
+calculated|计算
+anticipated|预料，预想
+usual|平常的
+typical|典型的
+universal|普遍的
+traditional|传统的
+belief|信念
+position|立场
+direction|方向
+perspective|观点，角度
+very|非常
+fairly|相当
+really|真正
+extremely|极其
+burdens|重担，负担
+obstacles|障碍
+disadvantages|劣势
+put up|张贴；举起
+put off|推迟
+put across|讲清楚，使理解
+put through|接通（电话）
+dire|极其糟糕的
+remote|偏远的
+obscure|模糊的；鲜为人知的
+treacherous|（路况）危险的
+briskly|轻快地
+energetically|精力充沛地
+on cloud nine|极度开心
+over the moon|欣喜若狂
+at loggerheads|争执不下
+barking up the wrong tree|找错对象
+amplify|放大（声音）
+enlarge|（尺寸）放大
+magnify|放大（物体）
+escalate|（事态）升级
+triggered|触发，促使
+provoked|激怒
+motivated|激励
+sustain|维持
+comfort|安慰
+encourage|鼓励
+say|说
+affirm|断言
+repeat|重复
+emphasise|强调
+signal|信号
+gesture|手势，动作
+reaction|反应
+expression|表情
+warily|小心翼翼地
+attentively|专心地
+quizzically|疑惑地
+approvingly|赞许地
+takes in|吸收；收留
+takes to|开始喜欢
+takes on|承担；聘用
+takes after|长得像（长辈）
+reprimanded|训斥
+complimented|赞扬
+recommended|推荐
+complemented|补充
+rules|规则
+constraints|约束
+boundaries|界限
+parameters|参数，范围
+anoint|涂油；奉为
+acclaim|盛赞
+aggrieve|使受委屈
+appease|安抚，平息
+eminent|杰出的
+imminent|即将来临的
+dominant|占主导的
+prominent|显著的；著名的
+primarily|主要地
+probably|大概
+perpetually|总是，没完没了
+favoured|受偏爱
+victimised|受欺负
+ostracised|被排挤
+designated|被指定
+doubtful|怀疑的
+cautious|谨慎的
+resentful|愤恨的
+giggling|咯咯笑
+cackling|咯咯大笑
+chortling|开怀大笑
+guffawing|哄然大笑
+disgust|厌恶
+disdain|鄙视
+dismay|惊愕沮丧
+disbelief|难以置信
+toppled|倾倒
+exploded|爆炸
+dismantled|拆卸
+demolished|拆除（建筑物）
+aid|援助
+favour|恩惠
+benefit|益处
+sponsor|赞助方
+paid up|付清
+paid off|得到回报
+paid out|支付大笔钱
+paid back|偿还
+lists|清单
+menus|菜单
+recipes|食谱
+ingredients|食材
+motive|动机
+purpose|目的
+intention|意图
+incentive|激励因素
+hopeless|无望的
+instead|相反
+however|然而
+nevertheless|尽管如此
+consequently|因此
+tickled|挠痒
+jabbed|戳，刺
+pushed|推
+stroked|抚摸
+ran into|偶遇
+ran over|跑向
+ran around|四处跑
+ran towards|朝……跑去
+raise the bar|提高标准
+jump the gun|操之过急
+nip in the bud|防患于未然
+hold your horses|别急，沉住气
+plug|插头
+pull the plug chain|叫停项目链条
+rope|绳索
+strings|细绳
+shortly|不久，立刻
+concurrently|同时发生地
+intermittently|断断续续地
+ambled|缓步闲逛
+strutted|昂首阔步
+plodded|沉重缓慢行走
+bear on|与……有关；施压
+bear up|坚强挺住
+bear out|证实
+bear with|容忍，耐心等候
+conceited|自负的
+compliant|顺从的
+contented|心满意足的
+complacent|自满的，安于现状
+confined|被禁锢的
+detained|被拘留
+restricted|受限制的
+imprisoned|被囚禁
+replacement|替代品
+alternative|替代方案
+return|回报；返回
+stated|陈述
+raised|提出；举起
+hinted|暗示
+promoted|推广，发起
+contribution|捐款，贡献
+subsidy|补贴
+wage|工资
+fee|费用
+sternly|严厉地
+closely|紧密地
+precisely|精确地
+pick at|挑刺；少量吃
+timid|胆小的
+flailing|挥舞手脚的
+intrepid|无畏的，勇敢的
+sympathetic|富有同情心的
+voracious|贪吃的，渴求的
+auspicious|吉利的
+covetous|垂涎的，贪求的
+gratuitous|无偿的；无端的
+calamitous|灾难性的
+momentous|重大的
+dodging a bullet|躲过一劫
+grasping at straws|病急乱投医，抓救命稻草
+falling on deaf ears|充耳不闻
+reading between the lines|读懂言外之意
+ties|纽带，联系
+cords|绳索
+strains|压力，重负
+resentment|怨恨
+civic|城市的；公民的
+rural|乡村的
+rustic|乡土的
+idyllic|田园诗般的
+winner|赢家
+advocate|倡导者
+antagonist|对手，反派
+radically|彻底地，大幅度地
+gradually|逐渐地
+minimally|最低限度地
+held|握住
+retained|保留
+uprooted|被迫搬迁，流离失所
+regulated|受管控的
+barred|禁止；挡住
+curbed|抑制，约束
+prevented|阻止
+obstructed|遮挡，阻碍视线
+annually|每年一次
+biennially|每两年一次
+biannually|一年两次
+perennially|常年地
+keep on|继续做
+keep up|跟上，跟得上
+keep away|远离
+keep around|把……留在身边
+fad|一时流行的风尚
+style|风格
+habit|习惯
+fashion|时尚
+remembrance|纪念；回忆
+recollection|记忆，回想
+reminiscence|怀旧回忆
+retention|记忆力；留存
+vigorously|用力地
+thoroughly|彻底地
+consistently|一贯地
+connected|相联系的
+combined|结合的
+blended|混合的
+rooted|植根于
+easily|轻易地
+possibly|有可能
+certainly|毫无疑问地
+doubtfully|怀疑地
+uneasiness|不安
+restlessness|焦躁不安
+hopelessness|绝望
+urged|极力劝说
+begged|乞求
+requested|礼貌请求
+earnestly|认真地
+grudgingly|不情愿地，勉强地
+abrupt|突然的，戛然而止的
+eventful|多事的
+unrealistic|不切实际的
+astounding|令人震惊的
+beyond the call of duty|超出职责
+tour|巡回
+time|时间
+care|关心
+put in|投入（时间精力）
+put down|写下；镇压
+put aside|把……放到一边，搁置分歧
+enlisted|谋求（帮助）；征募
+enrolled|注册入学
+mustered|鼓起（勇气）
+volunteered|自愿做
+antique|古老的
+charming|迷人的，古雅可爱的
+run-down|破败失修的
+area|区域，场地
+zone|地带
+garden|花园
+neighbourhood|街坊社区
+burgled|遭入室盗窃
+wrecked|遭到毁坏
+vandalised|遭蓄意破坏
+hiding|藏匿
+sufficient|充足的
+authentic|真实的
+hospitable|好客的
+generous|慷慨的
+selfish|自私的
+greedy|贪婪的
+stingy|吝啬小气的
+trauma|精神创伤
+awareness|意识
+discernment|洞察力
+berates|斥责
+reveres|崇敬，敬重
+ostracises|排挤
+empowers|赋予权力
+intangible|无形的
+incoherent|语无伦次的
+insufficient|不足的
+bring in|引进
+bring up|提出；抚养
+bring out|使显现
+bring about|促成，带来
+diversion|改道，绕行
+distraction|使人分心的事物
+digression|离题
+disturbance|骚乱干扰
+take|拿取
+reap|收获，获取（好处）
+extract|提取，榨取
+procure|设法获得
+yield|产生（结果）
+cause|造成
+submit|提交，屈服
+one year|一年
+ten years|十年
+twenty years|二十年
+one hundred years|一百年
+signed in|签到
+signed on|签约受雇
+signed up|报名参加，招募
+signed off|签字结束
+entirely|完全地
+crucially|至关重要地
+naturally|自然而然地
+unnerving|令人心神不安的
+exasperating|令人恼火的
+demoralising|令人士气低落的
+discouraging|令人沮丧泄气的
+overflowing|泛滥溢出的
+overarching|包罗万象的
+overpowering|浓烈强烈，令人难以承受
+overshadowing|使黯然失色
+took on|承担；聘用
+took up|开始从事；占据
+took off|（事业）腾飞；起飞
+took away|拿走
+shielded|被防护遮挡
+screened|接受筛查；检查
+segregated|被隔离分开
+safeguarded|被保护
+dispute|争执
+distortion|扭曲
+staggered|摇摇晃晃，蹒跚行走
+scampered|蹦蹦跳跳快跑
+sharp|尖锐响亮的
+distinct|清晰分明的
+inaudible|听不见的
+jolt|震动，颠簸
+thump|重击砰砰声
+collision|碰撞
+vibration|震动
+viewing|观看
+guarding|看守，守护
+checking|检查
+observing|观察
+access|通道；使用权
+avenue|大道；途径
+entrance|入口
+admission|准许进入；录取
+protest|抗议
+objection|反对意见
+accusation|指控，指责
+conspiracy|阴谋
+threw in|投入；附赠
+threw off|摆脱；甩掉
+threw out|扔掉；否决
+threw away|丢掉；错失（机会）
+lift|提起
+raise|抬高
+push|推动
+mere|仅仅的
+scarce|稀缺的
+meagre|微薄（薪资）
+wondered|思索，琢磨
+decided|决定
+contemplated|仔细思索，深思
+disallow from|不准许
+disapprove of|不赞成，不认同
+disconnect from|断开联系
+disregard for|漠视，无视
+routinely|例行地，惯常地
+sporadically|零星偶尔地
+irregularly|不规律地
+unafraid|无所畏惧的
+unrivalled|无与伦比的
+unsure|没有把握的
+unwavering|坚定不移的
+hurriedly|仓促急忙地
+fell in|塌陷；集合
+fell off|脱落；下降
+fell down|摔倒，倒塌
+scrapped|废弃，作废
+cancelled|取消
+amusement|消遣，好笑
+desperation|绝望
+exasperation|恼怒
+bewilderment|困惑不解
+title|标题
+caption|图片说明文字
+footnote|脚注
+headline|新闻大标题
+paranoid|多疑偏执的
+meticulous|一丝不苟的
+fortune|财富，运气
+prosperity|繁荣昌盛
+accomplishment|成就
+acknowledgement|认可，致谢
+tricked|欺骗，哄骗
+trained|训练
+tempted|引诱，哄诱
+threatened|威胁恐吓
+renewed|更新的
+animated|使鲜活，赋予生气
+invigorated|使精力充沛
+enlightened|启发开导
+grew|增长
+soared|飙升，猛涨
+multiplied|成倍增加
+escalated|逐步升级
+local|本地的
+global|全球的，全世界的
+national|全国的
+regional|地区性的
+harm|伤害
+hamper|妨碍，拖累
+alleviate|减轻（痛苦）
+aggravate|使恶化，加重
+shyly|害羞地
+bashfully|腼腆地
+haughtily|傲慢地
+confidently|自信地
+broke in|打断（谈话），闯入
+broke out|爆发
+broke from|挣脱
+broke away|脱离逃走
+fertile|肥沃的
+frivolous|轻浮无聊的
+off the cuff|即兴随口
+off the hook|摆脱责罚，脱身
+off the leash|不受约束
+off the charts|创纪录的
+indifferent|漠不关心的
+unimportant|不重要的
+unavoidable|不可避免的
+incomprehensible|难以理解的
+first|首次的，最初的
+last|最后的
+recent|最近的
+dusk|黄昏
+noon|正午
+sunrise|黎明，日出
+midnight|午夜
+led|引领
+hindered|阻碍
+discouraged|使气馁
+loyalty|忠诚
+hostility|敌意
+aversion|厌恶，反感
+fondness|喜爱，嗜好
+criticised|批评
+penalised|处罚
+visualised|想象，设想
+scrutinised|仔细审阅，细看
+appalled|惊骇，大为震惊
+awestruck|肃然起敬的
+disordered|混乱无序的
+disoriented|迷失方向的
+preference|偏好
+emphasis|重点，强调
+fulfillment|成就感，完成
+priority|优先事项
+nonchalantly|若无其事地
+hysterically|歇斯底里地，狂笑
+agitatedly|焦躁不安地
+casually|随意地
+pass up|放弃，错失（机会）
+pass out|昏倒；分发
+pass over|不予考虑，跳过
+pass down|代代相传
+stationery|文具
+motionless|一动不动的
+tense|紧张的
+alarming|令人担忧的
+upsetting|令人难过痛心的
+offensive|冒犯性的
+watched|注视，观察
+detected|察觉发现
+monitored|监视，留意
+presently|目前；不久
+subsequently|随后，后来
+instantaneously|即刻，一瞬间
+pleasant news|令人愉快的消息
+shocking news|令人震惊的消息
+satisfying news|令人满意的消息
+unbelievable news|难以置信的消息
+fell for|上当；爱上
+deterrent|威慑物，震慑
+restriction|限制规定
+hindrance|妨碍，阻碍物
+intensely|强烈地
+profusely|大量地
+meticulously|一丝不苟地，精细地
+called it a day|到此收工
+sat on the fence|持观望态度，骑墙
+covered their tracks|掩盖踪迹
+left no stone unturned|千方百计，不遗余力
+allay|减轻（恐惧忧虑）
+pacify|安抚，使平静
+relieve|缓解
+subdue|制服，压制
+intuitively|凭直觉地
+hesitantly|犹豫地
+cautiously|小心谨慎地
+raging|暴怒的
+hurried|匆忙的
+confused|困惑的
+hysterical|歇斯底里的，失控的
+barged|闯入
+charged|猛冲
+stormed|怒气冲冲闯进去
+scrambled|仓促乱跑
+admired|钦佩
+endorsed|公开支持，背书
+commended|赞扬，嘉奖
+warmth|温暖
+tenderness|温柔温情
+woefully|悲伤地
+discreetly|谨慎小心地
+impulsively|冲动地
+conveniently|方便地
+broke up|分手；解散
+broke off|突然中断（讲话）
+slink|偷偷溜走
+ramble|漫无边际闲聊；漫步
+wander|闲逛游荡
+meander|蜿蜒闲逛
+exacting|严苛的，高要求的
+acceptable|可接受的
+reasonable|合理的
+conventional|传统惯例的
+delight|喜悦
+respite|喘息，短暂休憩
+keen|热切的
+frequent|频繁的
+potential|潜在的
+reduce|减少
+present|造成，带来（风险）；呈现
+encounter|遭遇
+contact|接触
+connection|联系
+association|关联，协会
+acquaintance|熟人
+task|任务
+effort|努力，尝试
+survey|调查
+episode|片段，事件
+stern|严厉的
+similar|相似的
+recurrent|反复出现的
+redundant|多余的
+strictly|严格地
+smoothly|顺利地
+constantly|持续不断地
+rigorously|严苛地
+break a leg|祝好运（习语）
+turn a blind eye|视而不见
+get out of hand|失控
+jump out of my skin|吓一大跳
+reeling|眩晕踉跄
+fainting|昏倒
+faltering|步履踉跄
+hopping|蹦跳
+tolerable|可容忍的
+advisable|明智可取的
+permissible|可准许的
+compulsory|强制的，必须做的
+worried|担忧的
+terrified|受惊吓的
+helpless|无助的
+ashamed|羞愧的
+the first|第一名
+the best|最好的
+the tallest|最高的
+the winner|获胜者
+as he so wished|如他所愿
+as long as he could|只要他可以
+as much as he could|尽其所能
+as frequently as possible|尽可能频繁地
+indolent|懒惰的
+arrogant|傲慢的
+unintelligent|愚笨的
+unjustly cruel|蛮横残暴的
+abruptly|突然地
+sneakily|偷偷摸摸地
+unexpectedly|出乎意料地`;
+const BOOKS = [{id: 'P5', name: 'P5 词汇'}, {id: 'P6', name: 'P6 词汇'}, {id: 'KET', name: 'KET 词汇'}];
 const BANK = [];
 for (let i = 0; i < ALL.length; i += 50) BANK.push({book: 'P5', name: `第 ${i + 1}–${Math.min(i + 50, ALL.length)} 个`, words: ALL.slice(i, i + 50)});
 (() => {
@@ -2682,7 +3665,12 @@ for (let i = 0; i < ALL.length; i += 50) BANK.push({book: 'P5', name: `第 ${i +
     for (let j = 0; j < parts; j++) BANK.push({book: 'KET', name: parts > 1 ? `${label} 开头（${j + 1}/${parts}）` : `${label} 开头`, words: words.slice(j * size, (j + 1) * size)});
   }
 })();
-const BANK_NOTE = '老师词库：P5 英语词汇表和 KET（A2）词汇表，重复出现的单词只算一次';
+/* P6 groups go after KET so the group ids saved by students stay the same. */
+(() => {
+  const p6 = RAW_P6.trim().split('\n').map(l => l.split('|').map(s => s.trim())).filter(p => p.length === 2 && p[0] && p[1]);
+  for (let i = 0; i < p6.length; i += 50) BANK.push({book: 'P6', name: `第 ${i + 1}–${Math.min(i + 50, p6.length)} 个`, words: p6.slice(i, i + 50)});
+})();
+const BANK_NOTE = '老师词库：P5、P6 英语词汇表和 KET（A2）词汇表，重复出现的单词只算一次';
 
 const MIN = 60e3, HR = 36e5, DAY = 864e5;
 const INT = [5*MIN, 30*MIN, 12*HR, DAY, 2*DAY, 4*DAY, 7*DAY, 15*DAY];
