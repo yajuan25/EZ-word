@@ -60,6 +60,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 aside{display:grid;gap:18px}
 .panel{border:2px solid var(--line);border-radius:18px;padding:20px}
 .panel h3{margin:0 0 12px;font-size:18px}
+.books{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:56px;font-weight:700;font-size:17px;text-align:left}
+.bk small{font-weight:400;font-size:13px;color:var(--mut)}
+.bk:hover{border-color:var(--ink)}
+.bk.on{border-color:var(--ink);background:var(--band);color:var(--bink)}
+.bk.on small{color:inherit}
 .task{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .task:first-of-type{border-top:0}
 .task b{font-size:28px;line-height:1;display:block}
@@ -145,6 +151,8 @@ nav .who button{border-radius:10px;padding:10px 12px;text-decoration:underline;t
         <h3>今天的任务</h3>
         <div class="task"><div><b id="a-due">0</b><span id="a-next">个生词到了复习时间</span></div><button class="btn" id="go-review">开始复习</button></div>
         <div class="task"><div><b id="a-new">0</b><span>个新词还没学</span></div><button class="btn alt" id="go-learn">学新词</button></div>
+        <h3 style="margin-top:16px">选择词库</h3>
+        <div class="books" id="books" role="group" aria-label="选择词库"></div>
         <div class="fl" style="margin-top:12px">
           <label class="f">学习范围<select id="scope"></select></label>
           <label class="f">每组单词数<select id="size"><option>5</option><option>10</option><option>15</option><option>20</option></select></label>
@@ -1023,9 +1031,1651 @@ sheepishly|腼腆地；难为情地
 reassuringly|安慰地
 affectionately|亲切地`;
 const ALL = RAW.trim().split('\n').map(l => l.split('|').map(s => s.trim())).filter(p => p.length === 2 && p[0] && p[1]);
+const RAW_KET = `
+a/an|一个
+a few|一些
+able|有能力的
+about|关于
+above|上面
+accident|n. 事故
+across|跨越
+act|行动
+action|n. 动作
+activity|n. 活动
+actor|n. 演员
+actually|adv. 实际上
+ad|n. 广告
+add|v. 添加
+address|n. 地址
+adult|成人
+advanced|adj. 高级的
+adventure|n. 冒险
+advert|n. 广告
+advertisement|n. 广告
+advice|n. 建议
+aeroplane|n. 飞机
+afraid|adj. 害怕
+after|之后
+afternoon|n. 下午
+afterwards|adv. 之后
+again|adv. 再次
+against|prep. 对
+age|n. 年龄
+aged|adj. 老年的
+ago|adv. 以前
+agree|v. 同意
+air|n. 空气
+to travel by air|乘飞机旅行
+airport|n. 机场
+alarm clock|闹钟
+album|n. 专辑
+all|全部
+all kinds of|各种各样的
+allow|v. 允许
+all right|好的；没问题
+all sorts of|各种
+all the time|一直
+almost|adv. 几乎
+alone|单独
+along|prep. 沿着
+already|adv. 已经
+alright|好吧
+also|adv. 也
+always|adv. 总是
+a.m.|adv. 上午
+amazed|adj. 惊讶的
+amazing|adj. 惊人的
+ambulance|n. 救护车
+among|prep. 其中
+an|det. 一个
+and|conj. 和
+angry|adj. 生气
+animal|n. 动物
+another|另一个
+answer|答案
+any|任何
+anybody|pron. 任何人
+anymore|adv. 不再
+anyone|pron. 任何人
+anything|pron. 任何东西
+anyway|adv. 无论如何
+anywhere|adv. 任何地方
+apartment|n. 公寓
+apartment building|公寓楼
+app|n. 应用程序
+apple|n. 苹果
+appointment|n. 预约
+area|n. 面积，地方
+arm|n. 手臂
+armchair|n. 扶手椅
+around|周围
+arrive|v. 到达
+art|n. 艺术
+article|n. 文章
+artist|n. 艺术家
+as|作为，因为
+ask|v. 问
+assistant|n. 助理
+as well|还有
+at|prep. 在
+at all|完全
+attractive|adj. 有吸引力的
+aunt|n. 阿姨
+autumn|n. 秋天
+available|adj. 可用的
+away|adv. 离开
+awesome|adj. 真棒
+awful|adj. 可怕的
+baby|n. 宝贝
+back|后退
+backpack|n. 背包
+bad|adj. 坏的
+bad for somebody|对某人不利
+badly|adv. 很糟糕
+badminton|n. 羽毛球
+bag|n. 袋
+bake|v. 烘烤
+ball|n. 球
+balloon|n. 气球
+banana|n. 香蕉
+band|n. 乐队
+bank|n. 银行
+barbecue|n. 烧烤
+baseball|n. 棒球
+basketball|n. 篮球
+bat|n. 蝙蝠，球棒
+bath|n. 洗澡
+bathing suit|泳衣
+bathroom|n. 浴室
+bathtub|n. 浴缸
+battery|n. 电池
+be|是
+beach|n. 海滩
+bean|n. 豆子
+bear|n. 熊
+beard|n. 胡须
+beautiful|adj. 美丽的
+because|conj. 因为
+because of|因为
+become|v. 成为
+bed|n. 床
+bedroom|n. 卧室
+bee|n. 蜜蜂
+before|之前
+begin|v. 开始
+beginner|n. 初学者
+beginning|n. 开始
+behind|后面
+believe|v. 相信
+belong|v. 属于
+below|下面
+belt|n. 腰带
+beside|prep. 旁边
+best|最好的
+better|更好的
+between|prep. 在两者之间
+bicycle|n. 自行车
+big|adj. 大的
+bike|n. 自行车
+bill|n. 账单
+bin|n. 垃圾箱
+biology|n. 生物学
+bird|n. 鸟
+birth|n. 出生
+birthday|n. 生日
+biscuit|n. 饼干
+bit|一点
+black|黑色
+blackboard|n. 黑板
+blanket|n. 毯子
+block|n. 街区
+blog|n. 博客
+blond|金发的；金发女郎
+blood|n. 血液
+blouse|n. 女衬衫
+blue|蓝色
+board|n. 板
+board game|棋盘游戏
+boat|n. 船
+body|n. 身体
+boil|v. 煮沸
+boiled|adj. 煮沸的
+book|书；预定
+bookcase|n. 书柜
+bookshelf|n. 书架
+bookshop|n. 书店
+bookstore|n. 书店
+boot|n. 靴子
+bored|adj. 无聊的
+boring|adj. 令人无聊的
+born|v. 出生
+borrow|v. 借用
+boss|n. 老板
+both|两者都
+bother|v. 打扰
+bottle|n. 瓶子
+bottom|n. 底部
+bowl|n. 碗
+box|n. 盒子
+boy|n. 男孩
+boyfriend|n. 男朋友
+bracelet|n. 手镯
+brain|n. 大脑
+brave|adj. 勇敢的
+bread|n. 面包
+break|中断
+break down|坏了
+breakfast|n. 早餐
+bridge|n. 桥
+bright|明亮的
+brilliant|adj. 辉煌的
+cabinet|n. 储藏柜
+cafe/café|n. 咖啡馆
+cafeteria|n. 自助餐厅
+cake|n. 蛋糕
+calendar|n. 日历
+call|呼叫
+camel|n. 骆驼
+camera|n. 相机
+camp|v. 营地
+camping|n. 露营
+campsite|n. 露营地
+cap|n. 帽子
+capital|n. 资金；首都
+can|可以
+candy|n. 糖果
+cannot|v. 不能
+car|n. 汽车
+card|n. 卡
+career|n. 职业生涯
+careful|adj. 小心
+carefully|adv. 小心地
+car park|停车场
+carpet|n. 地毯
+carrot|n. 胡萝卜
+carry|v. 携带
+cartoon|n. 卡通
+case|n. 案例
+cash|现金
+castle|n. 城堡
+cat|n. 猫
+catch|v. 抓住
+CD|n. 光盘
+CD player|CD播放机
+ceiling|n. 屋顶
+cell phone|手机
+celebrate|v. 庆祝
+celebrity|n. 名人
+cent|n. 分
+centre/center|n. 中心
+centimetre/centimeter|厘米
+century|n. 世纪
+cereal|n. 谷物
+certainly|adv. 当然
+chain|n. 链条
+chair|n. 椅子
+change|改变
+channel|n. 频道
+character|n. 人物，角色
+chat|n. 聊天
+chatroom|n. 聊天室
+cheap|adj. 便宜的
+check|v. 检查
+cheese|n. 奶酪
+chef|n. 厨师
+chemist|n. 药店
+chemistry|n. 化学
+cheque|n. 支票
+chess|n. 国际象棋
+chicken|n. 鸡；鸡肉
+child|n. 孩子
+chilli|n. 辣椒
+chips|薯片
+chocolate|n. 巧克力
+choose|v. 选择
+cinema|n. 电影院
+circle|n. 圆
+circus|n. 马戏团
+city|n. 城市
+class|n. 班级，课
+classical|adj. 经典的
+classmate|n. 同学
+classroom|n. 教室
+clean|干净的
+cleaner|n. 清洁工；吸尘器
+clear|adj. 清楚的
+clearly|adv. 清楚地
+clever|adj. 聪明的
+click|点击
+climb|v. 攀登
+climbing|n. 攀登
+clock|n. 时钟
+close|关闭
+close to|靠近
+closed|adj. 关闭
+closet|n. 壁橱
+clothes|衣服
+cloud|n. 云
+cloudy|adj. 多云的
+clown|n. 小丑
+club|n. 俱乐部
+coach|n. 长途大巴；教练
+coat|n. 外套
+coast|n. 海岸
+coffee|n. 咖啡
+cola|n. 可乐
+cold|寒冷的
+colleague|n. 同事
+collect|v. 收集
+college|n. 学院
+colour|颜色
+comb|n. 梳子
+come|v. 来吧
+come back|回来
+comedy|n. 喜剧
+comfortable|adj. 舒适的
+comic|n. 漫画
+company|n. 公司
+competition|n. 竞赛
+complete|v. 完成
+computer|n. 计算机
+concert|n. 音乐会
+congratulations!|恭喜！
+contact|联系，联络
+continue|v. 继续
+conversation|n. 对话
+cook|厨师
+cooker|n. 炊具
+cookie|n. 饼干
+cooking|n. 做饭
+cool|酷
+copy|v. 复制；模仿
+corner|n. 角
+correct|adj. 正确的
+cost|成本；花费
+costume|n. 服装
+could|v. 可以
+country|n. 国家；乡村
+countryside|n. 乡村
+course|n. 课程
+cousin|n. 表兄弟
+cover|遮住
+cow|n. 牛
+crazy|adj. 疯狂的
+cream|奶油
+credit card|信用卡
+cricket|n. 板球
+cross|穿过
+crossing|n. 十字路口；人行横道
+crowd|n. 人群
+crowded|adj. 拥挤的
+cry|v. 哭泣
+cup|n. 杯子
+cupboard|n. 橱柜
+curry|n. 咖喱
+curtain|n. 窗帘
+customer|n. 顾客
+cut|v. 切
+cycle|v. 骑自行车
+cycling|n. 骑自行车运动
+dad|n. 爸爸
+daily|每日的
+dance|舞蹈
+dancer|n. 舞者
+dancing|n. 跳舞
+danger|n. 危险
+dangerous|adj. 危险的
+dark|adj. 黑暗的
+date|n. 日期
+daughter|n. 女儿
+day|n. 天
+dead|adj. 死了的
+dear|adj. 亲爱的
+decide|v. 决定
+deep|adj. 深深的
+degree|n. 度
+delay|延迟
+delicious|adj. 美味的
+deliver|v. 交付
+dentist|n. 牙医
+department|n. 部门
+department store|百货商店
+describe|v. 描述
+desert|n. 沙漠
+design|v. 设计
+desk|n. 办公桌
+dessert|n. 甜点
+details|n. 详细信息
+diary|n. 日记
+dictionary|n. 字典
+die|v. 死
+difference|n. 差异
+different|adj. 不同的
+difficult|adj. 困难的
+digital|adj. 数字的
+digital camera|数码相机
+dining room|餐厅
+dinner|n. 晚餐
+dinosaur|n. 恐龙
+diploma|n. 毕业文凭
+direction|n. 方向
+dirty|adj. 肮脏的
+disco|n. 迪斯科
+discount|n. 折扣
+discover|v. 发现
+discuss|v. 讨论
+dish|n. 菜肴
+dive|v. 潜水
+diving|adj. 潜水
+do|做
+doctor|n. 医生
+document|n. 文件
+dog|n. 狗
+doll|n. 娃娃
+dollar|n. 美元
+dolphin|n. 海豚
+donkey|n. 驴
+door|n. 门
+dot|n. 点
+double|adj. 双人的
+down|下面
+download|下载
+downstairs|adv. 楼下
+Dr|n. 医生，博士
+draw|v. 画
+drawer|n. 抽屉
+drawing|n. 图画
+dream|梦想
+dress|连衣裙
+dressed|adj. 穿好衣服的
+drink|饮料；喝
+drive|v. 驾驶
+driver|n. 司机
+driving licence|驾驶执照
+drop|v. 掉落
+drugstore|n. 药店
+drum|n. 鼓
+dry|干燥的
+duck|n. 鸭子
+during|prep. 在…...期间
+DVD|n. DVD
+DVD player|DVD播放机
+each|每个
+each other|彼此，互相
+ear|n. 耳朵
+early|早期
+earn|v. 赚取
+earring|n. 耳环
+easily|adv. 容易地
+east|东
+easy|adj. 容易的
+eat|v. 吃
+egg|n. 鸡蛋
+electric|adj. 电动的
+electricity|n. 电力
+elephant|n. 大象
+elevator|n. 电梯
+else|adv. 否则
+email|电子邮件
+empty|adj. 空的
+end|结束
+engine|n. 发动机
+engineer|n. 工程师
+enjoy|v. 享受
+enough|足够的
+enter|v. 输入
+entrance|n. 入口
+envelope|n. 信封
+environment|n. 环境
+equipment|n. 设备
+eraser|n. 橡皮擦
+especially|adv. 尤其是
+euro|n. 欧元
+even|adv. 甚至
+evening|n. 晚上
+event|n. 事件
+ever|adv. 曾经
+every|det. 每个
+everybody|pron. 每个人
+everyone|pron. 每个人
+everything|pron. 一切
+everywhere|adv. 到处
+exactly|adv. 精确地
+examination/exam|n. 考试
+example|n. 示例;例子
+excellent|adj. 优秀的
+except|除了
+excited|adj. 兴奋的
+exciting|adj. 令人兴奋的
+excuse|v. 借口，打扰
+exercise|练习
+exhibition|n. 展览
+exit|出口
+expensive|adj. 昂贵的
+experience|n. 经验
+experiment|n. 实验
+explain|v. 解释
+explore|v. 探索
+explorer|n. 探险家
+extra|adj. 额外的
+eye|n. 眼睛
+face|n. 脸
+fact|n. 事实
+factory|n. 工厂
+fail|v. 失败
+fair|adj. 金色的
+fall|秋天
+family|n. 家庭
+famous|adj. 著名的
+fan|n. 风扇
+fantastic|adj. 太棒了
+far|adv. 远的
+farm|n. 农场
+farmer|n. 农民
+fashion|n. 时尚
+fast|快的
+fast food|快餐
+fat|adj. 肥胖的
+father|n. 父亲
+favourite|adj. 最喜欢的
+feel|v. 感觉
+feelings|n. 感受
+festival|n. 节日
+few|很少
+field|n. 操场
+file|n. 文件
+fill|v. 填充
+fill in|填写
+film|电影
+final|adj. 最终
+finally|adv. 最后
+find|v. 找到
+find out|找出
+fine|adj. 好的
+finger|手指
+finish|v. 完成
+fire|n. 火
+first|首先
+first name|名字
+first of all|首先
+fish|鱼
+fishing|n. 钓鱼
+fit|adj. 健康的
+fix|v. 修复
+flat|n. 平平的，公寓
+flight|n. 航班
+floor|n. 楼层
+flower|n. 花
+fly|v. 飞翔
+fog|n. 雾
+foggy|adj. 有雾的
+folder|n. 文件夹
+follow|v. 跟随
+food|n. 食物
+foot|n. 脚
+football|n. 足球
+footballer|n. 足球运动员
+for|prep. 为了
+foreign|adj. 外国的
+forest|n. 森林
+forget|v. 忘记
+fork|n. 叉子
+form|n. 表格
+free|免费的
+French fries|炸薯条
+fresh|adj. 新鲜的
+fridge|n. 冰箱
+fried|adj. 油炸的
+friend|n. 朋友
+friendly|adj. 友好的
+frightened|adj. 害怕的
+from|prep. 来自
+front|n. 前面
+fruit|n. 水果
+full|adj. 完整的
+fun|有趣
+funny|adj. 有趣的
+fur|n. 毛皮
+furniture|n. 家具
+further|adj. 进一步
+future|n. 未来
+gallery|n. 画廊
+game|n. 游戏
+garage|n. 车库
+garden|n. 花园
+garlic|n. 大蒜
+gas|n. 天然气
+gas station|加油站
+gate|n. 门
+geography|n. 地理
+get|v. 得到
+get back|回来
+get dressed|穿好衣服
+get fit|变得健康
+get married|结婚
+get off|下车
+get on|上车
+get up|起床
+gift|n. 礼物
+girl|n. 女孩
+girlfriend|n. 女朋友
+give|v. 给
+give back|归还
+give somebody a call/ring|给某人打电话
+glad|adj. 高兴的
+glass|玻璃
+glasses|眼镜
+glove|n. 手套
+go|v. 去
+goal|n. 目标
+gold|黄金
+golden|adj. 金色
+golf|n. 高尔夫
+good|adj. 好
+good afternoon|下午好
+goodbye|int. 再见
+good evening|晚上好
+good-looking|adj. 好看的
+good morning|早上好
+good night|晚安
+go out|出去
+grade|n. 等级
+gram|克
+grandchild|n. 孙子
+grandad|爷爷；姥爷
+granddaughter|n. 孙女；外孙女
+grandfather|n. 爷爷；姥爷
+grandma|n. 奶奶
+grandmother|n. 奶奶；姥姥
+grandpa|n. 爷爷；姥爷
+grandparent|n. 祖父母
+grandson|n. 孙子；外孙
+granny|n. 奶奶；姥姥
+grape|n. 葡萄
+grass|n. 草
+great|adj. 伟大的
+green|adj. 绿色
+grey|灰色
+grilled|adj. 烤的
+grocery store|杂货店
+group|n. 组
+grow|v. 成长
+grow up|长大
+guess|v. 猜猜
+Guess what?|你猜怎么了？
+guest|n. 客人
+guest-house|n. 宾馆
+guide|n. 导游；指南
+guidebook|n. 指南
+guitar|n. 吉他
+guy|n. 家伙
+gym|n. 健身房
+hair|n. 头发
+half|一半
+half-price|adj. 半价
+hall|n. 大厅
+hand|n. 手
+handbag|n. 手提包
+happen|v. 发生
+happy|adj. 快乐的
+harbour|n. 港口
+hard|硬的，困难的，努力地
+hat|n. 帽子
+hate|v. 讨厌
+have|有
+have got to|必须
+have to|必须
+he|pron. 他
+head|n. 头
+headache|n. 头痛
+headphone|n. 耳机
+headteacher|n. 校长，班主任
+health|n. 健康
+healthy|adj. 健康的
+hear|v. 听到
+heart|n. 心脏
+heating|n. 加热
+heavy|adj. 重的
+helicopter|n. 直升机
+hello|int. 你好
+help|帮助
+helpful|adj. 有帮助的
+her|她的
+here|adv. 这里
+hers|pron. 她的
+herself|pron. 她自己
+hey|int. 嘿
+hi|int. 你好
+high|adj. 高高的
+hill|n. 山
+him|pron. 他
+himself|pron. 他自己
+hip|臀部
+hop|n. 跳
+his|他的
+history|n. 历史
+hit|v. 打
+hobby|n. 爱好
+hockey|n. 曲棍球
+hold|v. 保持
+holiday|n. 假期
+home|家
+homework|n. 家庭作业
+honey|n. 蜂蜜
+hope|v. 希望
+horrible|adj. 可怕的
+horror|adj. 恐怖
+horse|n. 马
+hospital|n. 医院
+hot|adj. 热的
+hotel|n. 酒店
+hour|n. 小时
+house|n. 房子
+housewife|n. 家庭主妇
+how|adv. 如何
+however|adv. 然而
+huge|adj. 巨大的
+hungry|adj. 饿的
+hurry|v. 快点
+hurt|v. 伤害
+husband|n. 丈夫
+I|pron. 我
+ice|n. 冰
+ice cream|冰淇淋
+ice skating|滑冰
+ID|n. 身份证
+ID card|身份证
+idea|n. 想法
+identification|n. 识别
+if|conj. 如果
+ill|adj. 生病的
+immediately|adv. 立即
+important|adj. 重要的
+impossible|adj. 不可能的
+improve|v. 改善
+in|在里面
+include|v. 包括
+including|prep. 包括
+indoor|adj. 室内
+indoors|adv. 室内
+information|n. 信息
+in front of|在……的前面
+ingredient|n. 成分
+insect|n. 昆虫
+inside|内部
+instead|adv. 相反
+instead of|而不是
+instructions|说明
+instrument|n. 乐器
+interested|adj. 有兴趣的
+interesting|adj. 有趣的
+international|adj. 国际的
+internet|n. 互联网
+into|prep. 进入
+invent|v. 发明
+invention|n. 发明
+invitation|n. 邀请
+invite|v. 邀请
+island|n. 岛屿
+it|pron. 它
+its|det. 它的
+itself|pron. 它自己
+jacket|n. 夹克
+jam|n. 果酱
+jazz|n. 爵士乐
+jeans|牛仔裤
+jewellery|n. 珠宝
+job|n. 工作
+join|v. 加入
+journalist|n. 记者
+journey|n. 旅程
+juice|n. 果汁
+jump|v. 跳
+jumper|n. 套头衫
+just|adv. 只是；刚刚
+keep|v. 保留
+key|n. 钥匙；答案
+keyboard|n. 键盘
+kick|踢
+kid|孩子
+kilogramme|千克，公斤
+kilometre|公里
+kind|仁慈的；种类
+king|n. 国王
+kiss|亲吻
+kit|n. 套件
+kitchen|n. 厨房
+kite|n. 风筝
+knife|n. 刀
+know|v. 知道
+lake|n. 湖
+lamp|n. 灯
+language|n. 语言
+laptop|笔记本电脑
+large|adj. 大的
+last|最后
+late|迟到
+later|adv. 后来
+latest|adj. 最新的
+laugh|v. 笑
+lazy|adj. 懒惰的
+learn|v. 学习
+least|adv. 最少
+leather|皮革
+leave|v. 离开
+left|左
+left-hand|adj. 左手
+leg|n. 腿
+lemon|n. 柠檬
+lemonade|n. 柠檬水
+lend|v. 借出
+length|n. 长度
+less|比较少的
+lesson|n. 课
+let|v. 让
+letter|n. 字母
+level|n. 级别
+library|n. 图书馆
+licence|n. 许可证
+lie down|躺下
+life|n. 寿命
+lift|n. 电梯
+light|光
+like|喜欢
+line|n. 线；行
+lion|n. 狮子
+link|链接
+list|n. 列表
+listen|v. 听
+litre|n. 升
+little|adj. 很少
+live|v. 直播
+living room|客厅
+local|adj. 本地的
+long|adj. 长长的
+look|v. 看
+look after|照顾
+look at|看着
+look for|寻找
+look out|小心
+lorry|n. 卡车
+lose|v. 失去
+lost|adj. 丢失的；迷路的
+a lot|很多
+loud|adj. 响亮的
+love|爱
+lovely|adj. 可爱的
+low|adj. 低的
+luck|n. 运气
+luckily|adv. 幸运的是
+lucky|adj. 幸运的
+luggage|n. 行李
+lunch|n. 午餐
+lunchtime|n. 午餐时间
+machine|n. 机器
+mad|adj. 疯狂的
+magazine|n. 杂志
+mail|n. 邮件
+main course|主菜
+make|v. 使
+make sure|确保
+make-up|n. 化妆
+man|n. 男人
+manager|n. 经理
+mango|n. 芒果
+many|许多
+map|n. 地图
+mark|n. 标记
+market|n. 市场
+married|adj. 已婚的
+match|n. 比赛
+maths/mathematics|n. 数学
+matter|问题
+may|v. 可能
+maybe|adv. 也许
+me|pron. 我
+meal|n. 一顿饭
+mean|v. 意思
+meat|n. 肉
+mechanic|n. 机械师
+medicine|n. 医学；药物
+meet|v. 见面
+meeting|n. 会议
+melon|n. 甜瓜
+member|n. 成员
+memory|n. 内存
+menu|n. 菜单
+message|n. 消息
+metal|金属
+metre|n. 米
+midday|n. 中午
+middle|n. 在中间
+midnight|n. 午夜
+might|v. 可能
+mile|n. 英里
+milk|n. 牛奶
+million|n. 百万
+mind|v. 介意
+mine|pron. 我的
+mineral water|矿泉水
+minus|prep. 减
+minute|n. 分钟
+mirror|n. 镜子
+Miss|n. 小姐
+missing|adj. 失踪的
+mistake|n. 错误
+mix|v. 混合
+mobile|移动
+model|n. 型号
+modern|adj. 现代的
+mom|n. 妈妈
+moment|n. 时刻
+money|n. 钱
+monkey|n. 猴子
+month|n. 月
+monthly|每月
+moon|n. 月亮
+more|更多
+morning|n. 早上
+most|最
+mother|n. 母亲
+motorbike|n. 摩托车
+motorway|n. 高速公路
+mountain|n. 山
+mouse|n. 鼠标
+mouth|n. 嘴
+move|v. 移动
+movie|n. 电影
+movie star|电影明星
+movie theater|电影院
+MP3 player|音乐播放器
+Mr|n. 先生
+Mrs|n. 女士
+Ms|n. 女士
+much|很多地；非常
+mug|n. 杯子
+mum|n. 妈妈
+museum|n. 博物馆
+mushroom|n. 蘑菇
+music|n. 音乐
+musical|adj. 音乐的
+musician|n. 音乐家
+must|v. 必须
+my|det. 我的
+myself|pron. 我自己
+name|n. 姓名
+national|adj. 国家的
+nationality|n. 国籍
+nature|n. 自然
+natural|自然的
+near|近的
+nearly|adv. 几乎
+neck|n. 脖子
+necklace|n. 项链
+need|v. 需要
+neighbour|n. 邻居
+nervous|adj. 紧张的
+net|n. 网
+never|adv. 从不
+new|adj. 新的
+news|n. 新闻
+newspaper|n. 报纸
+next|下一个
+next to|旁边
+nice|adj. 不错的，很好的
+night|n. 晚上
+no|不
+nobody|pron. 没有人
+noise|n. 噪音
+noisy|adj. 嘈杂的
+noon|n. 中午
+no one|没有人
+normal|adj. 正常的
+north|北边的
+nose|n. 鼻子
+not|adv. 不
+note|笔记
+notebook|n. 笔记本
+nothing|pron. 什么都没有
+notice|n. 通知
+now|adv. 现在
+number|n. 数量
+nurse|n. 护士
+ocean|n. 海洋
+occupation|n. 职业
+o'clock|adv. 点钟
+of|……的
+of course|当然
+off|adv. 关闭
+offer|提供
+office|n. 办公室
+often|adv. 经常
+oh|int. 哦
+oh dear!|哎呀
+oil|n. 油
+OK/okay|int. 好的
+old|adj. 旧的
+Olympic|adj. 奥林匹克
+omelette|n. 煎蛋卷
+on|在…...上面
+once|adv. 一次
+only once|只有一次
+one|一
+onion|n. 洋葱
+online|在线
+only|仅仅
+open|打开
+opera|n. 歌剧
+opinion|n. 意见
+opposite|prep. 相反
+or|conj. 或者
+orange|橙子
+order|订单
+other|其他的
+our|det. 我们的
+ours|pron. 我们的
+ourselves|pron. 我们自己
+out|adv. 出去
+outdoor|adj. 户外
+outdoors|adv. 户外
+out of|出于
+outside|外面的
+oven|n. 烤箱
+over|在…上方
+own|adj. 自己的
+pack|v. 包
+page|n. 页
+pain|n. 疼痛
+paint|油漆
+painter|n. 画家
+painting|n. 绘画
+pale|adj. 苍白的
+pair|n. 一对
+paper|纸
+paragraph|n. 段落
+pardon|int. 原谅
+parent|n. 父母
+park|公园
+parking lot|停车场
+parrot|n. 鹦鹉
+part|n. 部分
+partner|n. 合作伙伴
+party|n. 派对，聚会
+pass|v. 通过
+passenger|n. 乘客
+passport|n. 护照
+password|n. 密码
+past|过去的
+pasta|n. 意大利面
+path|n. 路径
+pay|v. 支付
+PC|个人计算机
+pear|n. 梨
+pen|n. 钢笔
+pence|n. 便士
+pencil|n. 铅笔
+pencil case|铅笔盒
+penfriend|n. 笔友
+penny|n. 便士
+people|人
+pepper|n. 胡椒
+per|prep. 每
+perfect|adj. 完美的
+perform|表演
+performance|表演
+perfume|n. 香水
+perhaps|adv. 也许
+person|n. 人
+pet|n. 宠物
+petrol|n. 汽油
+petrol station|加油站
+pharmacy|n. 药房
+phone|电话；打电话
+photo|照片
+photographer|n. 摄影师
+photography|n. 摄影
+physics|n. 物理
+piano|n. 钢琴
+pick up|拿起；接
+picnic|n. 野餐
+picture|n. 图片
+piece|n. 一件
+pillow|n. 枕头
+pilot|n. 飞行员
+pink|adj. 粉红色
+pity|n. 可惜
+pizza|n. 披萨
+place|n. 地点
+plan|计划
+plane|n. 飞机
+plant|n. 植物
+plastic|塑料
+plate|n. 盘子
+platform|n. 平台
+play|玩
+player|n. 玩家
+playground|n. 游乐场
+pleasant|adj. 令人愉快的
+please|请
+pleased|adj. 高兴的
+plus|prep. 加
+p.m.|adv. 下午
+pocket|n. 口袋
+point|v. 点
+police|n. 警察
+police car|警车
+police officer|警察
+police station|警察局
+polite|adj. 有礼貌的
+pool|n. 池
+poor|adj. 贫穷的
+poor thing|可怜的人
+pop|n. 流行的
+popular|adj. 流行的
+port|n. 端口
+possible|adj. 可能的
+possibly|adv. 可能地
+post|发布；贴子
+postcard|n. 明信片
+poster|n. 海报
+post office|邮局
+potato|n. 马铃薯
+pound|英镑
+practice|n. 练习
+practise|v. 练习
+prefer|v. 更喜欢
+prepare|v. 准备
+present|n. 现在；礼物
+pretty|adj. 漂亮的
+price|n. 价格
+print|v. 打印
+printer|n. 打印机
+prize|n. 奖品
+probably|adv. 可能
+problem|n. 问题
+program|n. 计划；节目
+programme|n. 计划；节目
+project|n. 项目
+pull|v. 拉
+pupil|n. 学生
+purple|adj. 紫色的
+purse|n. 钱包
+push|v. 推
+put|v. 放置
+put on|穿上
+puzzle|n. 谜题，拼图
+quarter|n. 四分之一
+queen|n. 皇后
+question|n. 问题
+quick|adj. 很快的
+quickly|adv. 很快地
+quiet|adj. 安静
+quite|adv. 相当
+quiz|n. 测验
+rabbit|n. 兔子
+race|比赛；与……比赛
+racket|n. 球拍
+radio|n. 电台
+railway|n. 铁路
+rain|雨；下雨
+raincoat|n. 雨衣
+rap|n. 说唱
+read|v. 读
+reading|n. 阅读
+ready|adj. 准备好
+real|adj. 真实的
+really|adv. 真正地
+reason|n. 原因
+receipt|n. 收据
+receive|v. 接收
+receptionist|n. 接待员
+recipe|n. 食谱
+record|v. 记录
+red|adj. 红色
+refrigerator|n. 冰箱
+relax|放松
+relaxing|adj. 放松的
+remember|v. 记住
+rent|v. 租赁
+repair|v. 修理
+repeat|v. 重复
+rest|休息;剩下的
+restaurant|n. 餐厅
+return|返回；归还
+review|复习
+rice|n. 米饭
+rich|adj. 富有的
+ride|骑行
+right|右边；正确的
+right hand|右手
+ring|戒指；打电话
+river|n. 河流
+road|n. 道路
+roast|烤
+rock|n. 摇滚
+roof|n. 屋顶
+room|房间
+round|adj. 圆形的
+roundabout|n. 环岛，到处走走
+rubber|n. 橡胶；橡皮擦
+rubbish|垃圾
+rugby|n. 橄榄球
+ruler|n. 尺子
+run|v. 跑
+runner|n. 跑步者
+running|n. 跑步
+sad|adj. 伤心的
+safe|adj. 安全的
+sail|v. 航行
+sailing|n. 航行
+salad|n. 沙拉
+sale|n. 销售
+salt|n. 盐
+same|相同的
+sandwich|n. 三明治
+sauce|n. 酱汁
+sausage|n. 香肠
+save|v. 节省
+say|v. 说
+scared|adj. 害怕的
+scarf|n. 围巾
+scary|adj. 可怕的
+school|n. 学校
+schoolchild|n. 小学生
+science|n. 科学
+scientist|n. 科学家
+scissors|剪刀
+scooter|n. 滑板车
+screen|n. 屏幕
+sea|n. 大海
+season|n. 季节
+seat|n. 座位
+second|第二
+secretary|n. 秘书
+see|v. 看见
+seem|v. 似乎
+selfie|n. 自拍照
+sell|v. 卖
+send|v. 发送
+sentence|n. 句子
+serious|严肃的
+serve|v. 服务
+set|n. 组
+several|几个
+shall|v. 应该
+shame|n. 耻辱；惭愧
+shampoo|洗发水
+share|v. 分享
+she|pron. 她
+sheep|n. 羊
+sheet|n. 床单
+shelf|n. 架子
+ship|n. 船
+shirt|n. 衬衫
+shoe|n. 鞋
+shop|商店
+shop assistant|店员
+shopping|n. 购物
+short|adj. 短的
+shorts|短裤
+should|v. 应该
+shout|v. 喊
+show|显示
+shower|n. 淋浴
+shut|v. 关闭
+shy|adj. 害羞的
+sick|adj. 生病了
+side|n. 边
+sightseeing|n. 观光
+sign|n. 符号
+silver|银子；银色的
+similar|adj. 类似的
+simple|adj. 简单的
+since|prep. 自从
+sing|v. 唱歌
+singer|n. 歌手
+singing|n. 唱歌
+single|adj. 单个
+sink|n. 水槽
+sister|n. 妹妹
+sit|v. 坐
+sit down|坐下
+site|n. 站点
+sitting room|客厅
+size|n. 尺寸
+skate|v. 滑冰
+skateboard|n. 滑板
+skateboarding|n. 滑板
+skating|n. 滑冰
+ski|v. 滑雪
+skiing|n. 滑雪
+skirt|n. 裙子
+sky|n. 天空
+sleep|v. 睡觉
+slice|n. 切片
+slim|adj. 苗条的
+slow|adj. 慢慢的
+slowly|adv. 慢慢地
+small|adj. 小的
+smart|时髦的
+smoke|v. 抽烟
+smoking|n. 吸烟
+snack|n. 小吃
+snake|n. 蛇
+snow|雪；下雪
+snowboard|n. 滑雪板
+snowboarding|n. 单板滑雪
+so|所以
+soap|n. 肥皂
+soccer|n. 足球
+social media|社交媒体
+sock|n. 袜子
+sofa|n. 沙发
+soft|adj. 软的
+software|n. 软件
+some|一些
+somebody|pron. 某人
+someone|pron. 某人
+something|pron. 某事
+sometimes|adv. 有时
+somewhere|adv. 某处
+son|n. 儿子
+song|n. 歌曲
+soon|adv. 很快
+sorry|adj. 对不起
+sort|n. 种类；把……分类
+sound|v. 听起来
+soup|n. 汤
+south|南
+space|n. 空间
+spare|adj. 备用的，多余的
+speak|v. 说话
+speaker|n. 发言者；扬声器
+special|adj. 特别的
+spell|v. 拼写
+spelling|n. 拼写
+spend|v. 花费
+spoon|n. 勺子
+sport|n. 运动
+sports centre|体育中心
+spring|n. 春天
+square|正方形
+stadium|n. 体育场
+staff|n. 工作人员
+stage|n. 阶段
+stairs|楼梯
+stamp|n. 邮票
+stand|v. 站立
+star|明星
+start|v. 开始
+station|n. 车站
+stay|v. 留下来
+steak|n. 牛排
+steal|v. 偷窃
+still|adv. 仍然
+stomach|n. 胃
+stomach ache|胃痛
+stop|停止
+store|n. 商店
+storm|n. 风暴
+story|n. 故事
+straight|直直的
+strange|adj. 奇怪的
+strawberry|n. 草莓
+street|n. 街道
+striped|adj. 条纹的
+stripes|n. 条纹
+strong|adj. 强壮的
+student|n. 学生
+studies|学习
+study|v. 学习
+stuff|n. 东西
+subject|n. 主题；科目
+success|n. 成功
+successful|adj. 成功的
+such|det. 这样的，如此的
+suddenly|adv. 突然
+sugar|n. 糖
+suggest|v. 建议
+suit|n. 套装
+suitcase|n. 手提箱
+summer|n. 夏天
+sun|n. 太阳
+sunglasses|太阳镜
+sunny|adj. 晴朗的
+supermarket|n. 超市
+supper|n. 晚餐
+suppose|v. 认为，想
+sure|adj. 确定的
+surf|v. 冲浪
+surfboard|n. 冲浪板
+surfing|n. 冲浪
+surname|n. 姓氏
+surprise|n. 惊喜
+surprised|adj. 惊喜的
+surprising|adj. 令人惊讶的
+sweater|n. 毛衣
+sweet|甜蜜的；糖
+swim|游泳
+swimming|n. 游泳
+swimming costume|泳衣
+swimming pool|游泳池
+swimsuit|n. 泳衣
+table|n. 桌子
+table tennis|乒乓球
+tablet|n. 平板电脑
+take|v. 拿
+take off|起飞
+take part|参加
+talk|谈话
+tall|adj. 高高的
+tasty|adj. 美味的
+taxi|n. 出租车
+tea|n. 茶
+teach|v. 教导
+teacher|n. 老师
+team|n. 团队
+technology|n. 技术
+teenager|n. 青少年
+telephone|电话
+television|电视
+tell|v. 告诉
+temperature|n. 温度
+tennis|n. 网球
+tent|n. 帐篷
+term|n. 学期
+terrible|adj. 可怕的
+test|n. 测试
+text|文本
+textbook|n. 教科书
+text message|短信
+than|比
+thank|v. 谢谢
+thanks|int. 谢谢
+thank you|谢谢
+that|那个
+the|det. 那个，这个
+theatre|n. 剧院
+their|det. 他们的
+theirs|pron. 他们的
+them|pron. 他们
+themselves|pron. 他们自己
+then|adv. 然后
+there|adv. 那里
+these|这些
+they|pron. 他们
+thin|adj. 薄的
+thing|n. 事物
+think|v. 认为
+thirsty|adj. 口渴的
+this|这个
+those|那些
+through|prep. 通过
+throw|v. 投掷
+thunderstorm|n. 雷暴
+ticket|n. 票
+tidy|整洁的
+tidy up|整理
+tie|n. 领带
+tiger|n. 老虎
+tights|紧身衣
+till|prep. 直到
+time|n. 时间
+timetable|n. 时间表
+tired|adj. 累了的
+title|n. 标题
+to|prep. 到
+toast|n. 吐司
+today|今天
+toe|n. 脚趾
+together|adv. 在一起
+toilet|n. 厕所
+tomato|n. 番茄
+tomorrow|明天
+tonight|今晚
+too|adv. 也，太
+tooth|n. 牙齿
+toothache|n. 牙痛
+toothbrush|n. 牙刷
+top|n. 顶部
+topic|n. 主题
+total|总计
+tour|n. 游览
+tour guide|导游
+tourist|n. 游客
+tourist information centre|旅游信息中心
+towel|n. 毛巾
+town|n. 城镇
+toy|n. 玩具
+traffic|n. 交通
+traffic light|交通灯
+train|n. 火车
+training|培训
+tram|n. 有轨电车
+transport|n. 运输
+travel|v. 旅行
+tree|n. 树
+trip|n. 行程
+trouble|n. 麻烦
+trousers|裤子
+true|adj. 真的
+try|v. 尝试
+try on|试穿
+T-shirt|n. T恤
+tune|曲调
+turn|v. 旋转
+turn off|关闭
+turn on|打开
+twice|adv. 两次
+type|n. 类型
+tyre|n. 轮胎
+umbrella|n. 雨伞
+uncle|n. 叔叔
+under|prep. 下面
+underground|地下
+understand|v. 理解
+unfortunately|adj. 不幸的是
+unhappy|n. 不开心的
+uniform|n. 制服
+university|n. 大学
+until|prep. 直到
+unusual|adj. 不寻常的
+up|上去
+upload|v. 上传
+upset|adj. 心烦意乱的
+upstairs|adv. 楼上
+us|pron. 我们
+use|v. 使用
+useful|adj. 有用的
+usual|adj. 平常
+usually|adv. 通常
+v/versus|prep. 对比
+variety|n. 多样化；种类
+various|adj. 各种各样的
+vegetable|n. 蔬菜
+very|adv. 非常
+video|n. 视频
+video game|视频游戏
+view|n. 视野
+village|n. 村庄
+violin|n. 小提琴
+visit|v. 访问
+visitor|n. 访客
+vocabulary|n. 词汇
+volleyball|n. 排球
+wait|v. 等待
+waiter|n. 服务员
+waitress|n. 女服务员
+wake|v. 醒来
+wake up|醒来
+walk|步行
+walking|n. 步行
+wall|n. 墙
+wallet|n. 钱包
+want|v. 想要
+wardrobe|n. 衣柜
+warm|adj. 温暖的
+wash|v. 洗
+washing machine|洗衣机
+washing-up|n. 清洗
+wash up|洗餐具
+watch|观看
+water|n. 水
+way|n. 方式
+we|pron. 我们
+wear|v. 穿衣服
+weather|n. 天气
+web|n. 网络
+web page|网页
+website|n. 网站
+week|n. 周
+weekday|n. 工作日
+weekend|n. 周末
+weekly|每周
+welcome|欢迎
+well|好
+well known|著名的
+west|西
+wet|adj. 湿的
+whale|n. 鲸鱼
+what|什么
+wheel|n. 轮子
+when|adv. 当……时候
+where|adv. 哪里
+which|哪一个
+while|conj. 当……时候
+white|adj. 白色的
+who|pron. 谁
+whole|整体的
+whose|谁的
+why|adv. 为什么
+wide|adj. 宽的
+wife|n. 妻子
+wifi|n. 无线网络
+wild|adj. 野生的
+wildlife|n. 野生动植物
+will|将会
+win|v. 胜利
+wind|n. 风
+window|n. 窗口
+windsurfing|n. 风帆冲浪
+windy|adj. 有风的
+winner|n. 获胜者
+winter|n. 冬天
+wish|n. 愿望
+with|prep. 和
+without|prep. 没有
+woman|n. 女人
+wonderful|adj. 美妙的
+wood|n. 木材
+wooden|adj. 木制的
+wool|n. 羊毛
+word|n. 单词
+work|工作
+worker|n. 工人
+work out|锻炼
+world|n. 世界
+worried|adj. 担心
+worry|v. 担心
+worse|adj. 更加糟糕的
+worst|adj. 最坏的
+would|v. 会
+wow|int. 哇
+write|v. 写
+write down|写下
+writer|n. 作家
+writing|n. 写作
+wrong|adj. 错误的
+Yeah!|int. 是的！
+year|n. 年
+yellow|adj. 黄色的
+yes|adv. 是的
+yesterday|adv. 昨天
+yet|adv. 还
+yogurt|酸奶
+you|pron. 你
+young|adj. 年轻的
+your|det. 你的
+yours|pron. 你的
+yourself|pron. 你自己
+zero|n. 零
+zoo|n. 动物园`;
+/* Word books. Each group in BANK keeps the id L<index>; P5 groups come first so older saved choices still match. */
+const BOOKS = [{id: 'P5', name: 'P5 词汇'}, {id: 'KET', name: 'KET 词汇'}];
 const BANK = [];
-for (let i = 0; i < ALL.length; i += 50) BANK.push({name: `第 ${i + 1}–${Math.min(i + 50, ALL.length)} 个`, words: ALL.slice(i, i + 50)});
-const BANK_NOTE = '老师词库：P5 英语词汇表，重复出现的单词只算一次';
+for (let i = 0; i < ALL.length; i += 50) BANK.push({book: 'P5', name: `第 ${i + 1}–${Math.min(i + 50, ALL.length)} 个`, words: ALL.slice(i, i + 50)});
+(() => {
+  const ket = RAW_KET.trim().split('\n').map(l => l.split('|').map(s => s.trim())).filter(p => p.length === 2 && p[0] && p[1]);
+  const GROUPS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'JKL', 'M', 'NO', 'P', 'QR', 'S', 'T', 'UV', 'W', 'XYZ'];
+  for (const g of GROUPS) {
+    const words = ket.filter(([w]) => g.includes(w[0].toUpperCase()));
+    if (!words.length) continue;
+    const label = g.length > 1 ? `${g[0]}–${g[g.length - 1]}` : g;
+    const parts = Math.ceil(words.length / 70), size = Math.ceil(words.length / parts);
+    for (let j = 0; j < parts; j++) BANK.push({book: 'KET', name: parts > 1 ? `${label} 开头（${j + 1}/${parts}）` : `${label} 开头`, words: words.slice(j * size, (j + 1) * size)});
+  }
+})();
+const BANK_NOTE = '老师词库：P5 英语词汇表和 KET（A2）词汇表，重复出现的单词只算一次';
 
 const MIN = 60e3, HR = 36e5, DAY = 864e5;
 const INT = [5*MIN, 30*MIN, 12*HR, DAY, 2*DAY, 4*DAY, 7*DAY, 15*DAY];
@@ -1054,7 +2704,7 @@ const $ = id => document.getElementById(id);
 const key = w => String(w).trim().toLowerCase().replace(/\s+/g, ' ');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const listName = id => id === 'mine' ? '我的单词' : (BANK[+id.slice(1)] || {}).name || '';
+const listName = id => id === 'mine' ? '我的单词' : id.startsWith('book:') ? '全部 ' + ((BOOKS.find(b => b.id === id.slice(5)) || {}).name || '') : (L => L ? `${L.book} ${L.name}` : '')(BANK[+id.slice(1)]);
 
 /* ---------- words ---------- */
 let W = new Map();
@@ -1062,15 +2712,17 @@ function buildWords() {
   W = new Map();
   BANK.forEach((L, i) => L.words.forEach(([w, zh]) => {
     const k = key(w);
-    if (!W.has(k)) W.set(k, {k, w, zh, lists: ['L' + i], mine: false}); else W.get(k).lists.push('L' + i);
+    if (!W.has(k)) W.set(k, {k, w, zh, lists: ['L' + i], books: [L.book], mine: false});
+    else { const o = W.get(k); o.lists.push('L' + i); if (!o.books.includes(L.book)) o.books.push(L.book); }
   }));
   S.mine.forEach(x => {
     const k = key(x.w);
-    if (!W.has(k)) W.set(k, {k, w: x.w, zh: x.zh, lists: ['mine'], mine: true});
+    if (!W.has(k)) W.set(k, {k, w: x.w, zh: x.zh, lists: ['mine'], books: [], mine: true});
     else { const o = W.get(k); o.lists.push('mine'); o.mine = true; }
   });
 }
-const inScope = (x, sc) => sc === 'all' || x.lists.includes(sc);
+const inScope = (x, sc) => sc === 'all' || (sc.startsWith('book:') ? x.books.includes(sc.slice(5)) : x.lists.includes(sc));
+const bookOf = sc => sc.startsWith('book:') ? sc.slice(5) : sc.startsWith('L') ? (BANK[+sc.slice(1)] || {}).book : '';
 const recs = () => Object.entries(S.prog).filter(([k]) => W.has(k));
 const dueNow = () => recs().filter(([, r]) => r.s === 'l' && r.due <= Date.now()).sort((a, b) => a[1].due - b[1].due).map(([k]) => k);
 const learning = () => recs().filter(([, r]) => r.s === 'l').sort((a, b) => a[1].due - b[1].due);
@@ -1339,7 +2991,9 @@ const kind = x => {
 };
 function options(k) {
   const x = W.get(k), xc = chars(x.zh), kx = kind(x);
-  const all = shuffle([...W.values()].filter(y => y.k !== k && y.zh !== x.zh));
+  /* Wrong answers come from the same word book when the word has one (KET words get KET-level meanings). */
+  const same = y => !x.books.length || y.books.some(b => x.books.includes(b));
+  const all = shuffle([...W.values()].filter(y => y.k !== k && y.zh !== x.zh && same(y)));
   const far = all.filter(y => { for (const c of chars(y.zh)) if (xc.has(c)) return false; return true; });
   const pools = [far.filter(y => kind(y) === kx), far, all];
   const pick = [];
@@ -1447,13 +3101,23 @@ function renderStats() {
   $('go-review').disabled = !d; $('go-review').className = d ? 'btn' : 'btn alt';
   $('t-n').textContent = d; $('t-n').hidden = !d;
 }
-function scopeOpts(withMine) {
-  return `<option value="all">全部单词</option>` + BANK.map((L, i) => `<option value="L${i}">${esc(L.name)}</option>`).join('') + (withMine ? `<option value="mine">我的单词</option>` : '');
+const groupOpts = b => BANK.map((L, i) => L.book === b ? `<option value="L${i}">${esc(L.name)}</option>` : '').join('');
+/* Study panel: groups of the chosen book only. Word bank tab: every book. */
+function scopeOpts(withMine, book) {
+  const mine = withMine ? `<option value="mine">我的单词</option>` : '';
+  if (book) return `<option value="book:${book}">全部 ${esc(BOOKS.find(b => b.id === book).name)}</option>` + groupOpts(book) + mine;
+  return `<option value="all">全部单词</option>` + BOOKS.map(b => `<optgroup label="${esc(b.name)}"><option value="book:${b.id}">全部 ${esc(b.name)}</option>${groupOpts(b.id)}</optgroup>`).join('') + mine;
+}
+function curBook() {
+  if (!BOOKS.some(b => b.id === S.set.book)) S.set.book = bookOf(S.set.scope || '') || 'P5';
+  return S.set.book;
 }
 function renderControls() {
-  const hasMine = S.mine.length > 0;
+  const hasMine = S.mine.length > 0, book = curBook();
   if (S.set.scope === 'mine' && !hasMine) S.set.scope = 'all';
-  $('scope').innerHTML = scopeOpts(hasMine); $('scope').value = S.set.scope;
+  if (S.set.scope !== 'mine' && bookOf(S.set.scope) !== book) S.set.scope = 'book:' + book;
+  $('books').innerHTML = BOOKS.map(b => `<button type="button" class="bk${b.id === book ? ' on' : ''}" data-book="${b.id}" aria-pressed="${b.id === book}">${esc(b.name)}<small>${[...W.values()].filter(x => x.books.includes(b.id)).length} 词</small></button>`).join('');
+  $('scope').innerHTML = scopeOpts(hasMine, book); $('scope').value = S.set.scope;
   const bs = $('bscope').value || 'all';
   $('bscope').innerHTML = scopeOpts(hasMine); $('bscope').value = [...$('bscope').options].some(o => o.value === bs) ? bs : 'all';
   $('size').value = String(S.set.n); $('auto').checked = !!S.set.auto;
@@ -1518,6 +3182,11 @@ $('go-review').addEventListener('click', () => start('review'));
 $('go-learn').addEventListener('click', () => start('learn'));
 $('b-review').addEventListener('click', () => start('review'));
 $('b-practice').addEventListener('click', () => start('practice'));
+$('books').addEventListener('click', e => {
+  const b = e.target.closest('[data-book]'); if (!b || b.dataset.book === S.set.book) return;
+  S.set.book = b.dataset.book; S.set.scope = 'book:' + S.set.book; saveL(); renderControls(); renderStats();
+  if (!Q || Q.empty || Q.i >= Q.queue.length) { Q = null; show(); }
+});
 $('scope').addEventListener('change', e => { S.set.scope = e.target.value; saveL(); renderStats(); if (!Q || Q.empty || Q.i >= Q.queue.length) { Q = null; show(); } });
 $('size').addEventListener('change', e => { S.set.n = +e.target.value; saveL(); if (!Q) show(); });
 $('auto').addEventListener('change', e => { S.set.auto = e.target.checked; saveL(); });
