@@ -63,6 +63,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 aside{display:grid;gap:18px}
 .panel{border:2px solid var(--line);border-radius:18px;padding:20px}
 .panel h3{margin:0 0 12px;font-size:18px}
+.adstats{display:flex;flex-wrap:wrap;gap:12px}
+.adstats .stat{border:2px solid var(--line);border-radius:14px;padding:12px 16px;min-width:120px}
+#p-admin .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#p-admin tr.sel td{background:var(--soft)}
 .books{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .books .bk:last-child:nth-child(odd){grid-column:1/-1}
 .bk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:56px;font-weight:700;font-size:17px;text-align:left;white-space:nowrap;min-width:0}
@@ -144,6 +148,7 @@ nav .who button{border-radius:10px;padding:10px 12px;text-decoration:underline;t
     <button id="t-study" role="tab" aria-selected="true" data-tab="study">学习</button>
     <button id="t-book" role="tab" aria-selected="false" data-tab="book">生词本<span class="n" id="t-n" hidden>0</span></button>
     <button id="t-bank" role="tab" aria-selected="false" data-tab="bank">词库 · 添加单词</button>
+    <button id="t-admin" role="tab" aria-selected="false" data-tab="admin" hidden>老师后台</button>
     <div class="who"><span class="note" id="sync"></span><span>你好，</span><b id="who"></b><button id="logout" type="button">退出登录</button></div>
   </nav>
 </header>
@@ -225,6 +230,17 @@ nav .who button{border-radius:10px;padding:10px 12px;text-decoration:underline;t
       <div id="blist"></div>
     </div>
   </div>
+</section>
+
+<section id="p-admin" role="tabpanel" hidden>
+  <div class="head" style="margin-bottom:12px">
+    <div><h2 class="sec">老师后台</h2><p class="sub" style="margin:0" id="adinfo">只有管理员账号能看到这一页。</p></div>
+    <button class="btn alt" id="adrefresh" type="button">刷新</button>
+  </div>
+  <div class="adstats" id="adstats"></div>
+  <div class="fl" style="margin:16px 0 12px"><label class="f">搜索学生<input type="search" id="adq" placeholder="用户名"></label></div>
+  <div id="adlist"></div>
+  <div id="addetail"></div>
 </section>
 
 </div>
@@ -5272,6 +5288,7 @@ function lock(on) {
 function showApp(name) {
   buildWords(); Q = null; tab('study'); renderAll();
   $('who').textContent = name;
+  $('t-admin').hidden = !isAdmin(); $('addetail').innerHTML = ''; ADM = null;
   $('ap').value = ''; $('ap2').value = '';
   lock(false);
 }
@@ -5287,11 +5304,106 @@ async function logout() {
   try { sessionStorage.removeItem(SK); localStorage.removeItem(SK); } catch (e) {}
   try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
   if (unsub) { unsub(); unsub = null; }
-  REF = null; USER = null; S = fresh(); Q = null; buildWords(); tab('study'); renderAll(); syncNote('');
+  REF = null; USER = null; S = fresh(); Q = null; ADM = null; $('t-admin').hidden = true; $('adlist').innerHTML = ''; $('addetail').innerHTML = '';
+  buildWords(); tab('study'); renderAll(); syncNote('');
   $('au').value = ''; $('ap').value = ''; $('ap2').value = ''; $('arem').checked = false;
   setMode('login'); lock(true);
   if (CLOUD) try { await CLOUD.auth.signOut(); } catch (e) {}
 }
+
+/* ---------- teacher's page: only the account named ONEEDU sees it ----------
+   Online, Firestore's rules decide who may read other students' records (see SETUP.md); this check only shows the tab. */
+const ADMIN = 'oneedu', ADMIN_EMAIL = 'a-oneedu@students.example.com';
+let ADM = null, admSel = null;
+function isAdmin() {
+  if (FIREBASE) return !!(CLOUD && CLOUD.auth.currentUser && CLOUD.auth.currentUser.email === ADMIN_EMAIL);
+  return USER === ADMIN;
+}
+const tsMs = v => !v ? 0 : typeof v === 'number' ? v : v.toMillis ? v.toMillis() : 0;
+const fmtTime = t => t ? new Date(t).toLocaleString('zh-CN', {year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'}) : '—';
+function agoText(t) {
+  if (!t) return '从未';
+  const d = Date.now() - t;
+  if (d < HR) return Math.max(1, Math.round(d / MIN)) + ' 分钟前';
+  if (d < DAY) return Math.round(d / HR) + ' 小时前';
+  return Math.round(d / DAY) + ' 天前';
+}
+function studentRow(id, v, created) {
+  const prog = v.prog || {}, vals = Object.values(prog);
+  const lastWord = vals.reduce((m, r) => Math.max(m, r.t || 0), 0);
+  return {
+    id, v, name: v.name || id, created,
+    last: Math.max(tsMs(v.lastSeen), tsMs(v.updated), lastWord),
+    seen: vals.length, learning: vals.filter(r => r.s === 'l').length, known: vals.filter(r => r.s !== 'l').length,
+    due: vals.filter(r => r.s === 'l' && r.due <= Date.now()).length, mine: (v.mine || []).length,
+    book: ((BOOKS.find(b => b.id === (v.set || {}).book) || {}).name) || '—'
+  };
+}
+async function loadAdmin() {
+  if (!isAdmin()) return;
+  $('adinfo').textContent = '正在读取学生记录…'; $('adrefresh').disabled = true;
+  try {
+    const list = [];
+    if (FIREBASE) {
+      const snap = await CLOUD.db.collection('users').get();
+      snap.forEach(d => { const v = d.data(); if (ukey(v.name || '') !== ADMIN && d.id !== USER) list.push(studentRow(d.id, v, tsMs(v.created))); });
+    } else {
+      const acc = JSON.parse(localStorage.getItem(AK) || '{"users":{}}');
+      for (const [k, u] of Object.entries(acc.users || {})) {
+        if (k === ADMIN) continue;
+        let v = {}; try { v = JSON.parse(localStorage.getItem(LK + ':' + k) || '{}') || {}; } catch (e) {}
+        list.push(studentRow(k, Object.assign({name: u.name}, v), u.created || 0));
+      }
+    }
+    ADM = list.sort((a, b) => b.last - a.last);
+    $('adinfo').textContent = (FIREBASE ? '所有在网上注册的学生。' : '这台设备上注册的学生（本地模式只能看到这台设备的账号）。') + '更新时间：' + fmtTime(Date.now());
+    renderAdmin();
+  } catch (e) {
+    ADM = null;
+    $('adinfo').textContent = e && e.code === 'permission-denied'
+      ? '没有权限读取学生记录：请在 Firebase 的 Firestore → 规则里加入管理员规则（见 SETUP.md）。'
+      : '读取失败，请检查网络后点“刷新”。';
+    $('adstats').innerHTML = ''; $('adlist').innerHTML = '';
+  } finally { $('adrefresh').disabled = false; }
+}
+function renderAdmin() {
+  if (!ADM) return;
+  const now = Date.now(), act = d => ADM.filter(s => s.last && now - s.last < d).length;
+  const st = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+  $('adstats').innerHTML = st(ADM.length, '注册学生') + st(act(DAY), '24 小时内使用') + st(act(7 * DAY), '7 天内使用') + st(act(30 * DAY), '30 天内使用') +
+    st(ADM.reduce((n, s) => n + s.seen, 0), '一共学过的单词');
+  const q = ($('adq').value || '').trim().toLowerCase();
+  const list = ADM.filter(s => !q || s.name.toLowerCase().includes(q));
+  $('adlist').innerHTML = list.length ? `<div class="scroll"><table class="stack"><thead><tr><th>学生</th><th>最近使用</th><th>学过</th><th>生词本</th><th>该复习</th><th>已掌握</th><th>自己添加</th><th>正在学</th><th>注册时间</th><th></th></tr></thead><tbody>` +
+    list.map(s => `<tr${s.id === admSel ? ' class="sel"' : ''}><td class="w">${esc(s.name)}</td><td title="${esc(fmtTime(s.last))}">${agoText(s.last)}</td><td>${s.seen}</td><td>${s.learning}</td><td>${s.due}</td><td>${s.known}</td><td>${s.mine}</td><td>${esc(s.book)}</td><td class="note">${fmtTime(s.created)}</td><td><button class="btn alt sm" data-stu="${esc(s.id)}">查看</button></td></tr>`).join('') +
+    `</tbody></table></div>` : `<div class="empty">${ADM.length ? '没有找到这个学生。' : '还没有学生注册。'}</div>`;
+}
+function renderStudent(id) {
+  const s = (ADM || []).find(x => x.id === id); if (!s) return;
+  admSel = id; renderAdmin();
+  const mineZh = {}; (s.v.mine || []).forEach(m => { mineZh[key(m.w)] = m.zh; });
+  const word = k => { const x = W.get(k); return {w: x ? x.w : k, zh: x ? x.zh : (mineZh[k] || '')}; };
+  const prog = Object.entries(s.v.prog || {});
+  const learning = prog.filter(([, r]) => r.s === 'l').sort((a, b) => a[1].due - b[1].due);
+  const known = prog.filter(([, r]) => r.s !== 'l').sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
+  const tbl = (head, rows) => rows.length ? `<div class="scroll"><table class="stack"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<p class="note">没有。</p>`;
+  $('addetail').innerHTML = `<div class="panel" style="margin-top:20px">
+    <div class="head"><h3 style="margin:0">${esc(s.name)} 的记录</h3><button class="btn alt sm" data-act="adclose" type="button">关闭</button></div>
+    <p class="note">注册：${fmtTime(s.created)} · 最近使用：${fmtTime(s.last)} · 正在学：${esc(s.book)}</p>
+    <h3>生词本（${learning.length}）</h3>` +
+    tbl(['单词', '中文', '复习进度', '答错次数', '下次复习'], learning.map(([k, r]) => { const x = word(k); return `<tr><td class="w" lang="en">${esc(x.w)}</td><td class="z">${esc(x.zh)}</td><td>${r.st || 0} / 8</td><td>${r.wr || 0}</td><td>${fmtDue(r.due)}</td></tr>`; })) +
+    `<h3 style="margin-top:20px">已掌握（${known.length}）</h3>` +
+    tbl(['单词', '中文', '时间'], known.map(([k, r]) => { const x = word(k); return `<tr><td class="w" lang="en">${esc(x.w)}</td><td class="z">${esc(x.zh)}</td><td class="note">${fmtTime(r.t)}</td></tr>`; })) +
+    `<h3 style="margin-top:20px">自己添加的单词（${(s.v.mine || []).length}）</h3>` +
+    tbl(['单词', '中文'], (s.v.mine || []).map(m => `<tr><td class="w" lang="en">${esc(m.w)}</td><td class="z">${esc(m.zh)}</td></tr>`)) + `</div>`;
+  $('addetail').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+$('adrefresh').addEventListener('click', loadAdmin);
+$('adq').addEventListener('input', renderAdmin);
+$('p-admin').addEventListener('click', e => {
+  const b = e.target.closest('[data-stu]'); if (b) { renderStudent(b.dataset.stu); return; }
+  if (e.target.closest('[data-act=adclose]')) { admSel = null; $('addetail').innerHTML = ''; renderAdmin(); }
+});
 
 /* ---------- online accounts (Firebase): username + password, data saved per student ---------- */
 const FBV = '10.12.2';
@@ -5353,6 +5465,7 @@ async function startCloud(user) {
   pendingSignup = null;
   REF = ref; USER = user.uid;
   showApp(name); syncNote('已保存');
+  cloudWrite({lastSeen: firebase.firestore.FieldValue.serverTimestamp()}); /* for the teacher's page: when the student last opened the site */
   /* Keep this page in step with changes made on another device. */
   unsub = ref.onSnapshot(s => {
     if (!s.exists || s.metadata.hasPendingWrites || REF !== ref) return;
@@ -5592,9 +5705,12 @@ function renderAll() { renderControls(); renderStats(); renderBook(); renderBank
 let cur = 'study';
 function tab(t) {
   cur = t;
-  ['study', 'book', 'bank'].forEach(n => { $('t-' + n).setAttribute('aria-selected', n === t); $('p-' + n).hidden = n !== t; });
+  if (t === 'admin' && !isAdmin()) t = 'study';
+  cur = t;
+  ['study', 'book', 'bank', 'admin'].forEach(n => { $('t-' + n).setAttribute('aria-selected', n === t); $('p-' + n).hidden = n !== t; });
   if (t === 'book') renderBook();
   if (t === 'bank') renderBank();
+  if (t === 'admin') loadAdmin();
   if (t === 'study' && Q && Q.i >= Q.queue.length) { /* keep summary */ }
 }
 
