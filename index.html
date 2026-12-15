@@ -63,8 +63,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 aside{display:grid;gap:18px}
 .panel{border:2px solid var(--line);border-radius:18px;padding:20px}
 .panel h3{margin:0 0 12px;font-size:18px}
-.books{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.bk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 10px;min-height:56px;font-weight:700;font-size:16px;text-align:left;white-space:nowrap;min-width:0}
+.books{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.bk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:56px;font-weight:700;font-size:17px;text-align:left;white-space:nowrap;min-width:0}
 .bk small{font-weight:400;font-size:13px;color:var(--mut)}
 .bk:hover{border-color:var(--ink)}
 .bk.on{border-color:var(--ink);background:var(--band);color:var(--bink)}
@@ -3651,7 +3651,646 @@ unjustly cruel|蛮横残暴的
 abruptly|突然地
 sneakily|偷偷摸摸地
 unexpectedly|出乎意料地`;
-const BOOKS = [{id: 'P5', name: 'P5 词汇'}, {id: 'P6', name: 'P6 词汇'}, {id: 'KET', name: 'KET 词汇'}];
+const RAW_P4 = `
+bland|平淡的
+ghastly|可怕的
+delicious|美味的
+aromatic|芳香的
+return|返回
+retake|重考
+receive|收到
+retrieve|取回
+purse|钱包
+suitcase|手提箱
+briefcase|公文包
+backpack|背包
+bad egg|坏蛋
+jack of all trades|万事通
+cat on hot bricks|热锅上的蚂蚁
+snake in the grass|潜伏的敌人
+acts|法案
+laws|法律
+rules|规则
+notices|告示
+fair|公平的
+light|明亮的
+pale|苍白的
+pink|粉红色的
+image|图像
+imitation|模仿
+impression|印象
+imagination|想象力
+racing|比赛
+revising|修订
+reaching|达到
+rehearsing|排练
+called on|拜访
+called up|征召
+called for|要求
+called off|取消
+keeps to|遵守
+keeps on|继续
+keeps off|不接近
+keeps from|克制
+mixed|混合
+dissolved|溶解
+separated|分离
+evaporated|蒸发
+lesson|课程
+donation|捐赠
+campaign|活动
+conservation|保护
+float|漂浮
+loiter|闲逛
+crawl|爬行
+slither|滑行
+neglected|被忽视的
+adaptable|适应性强的
+aggressive|有攻击性的
+enthusiastic|热情的
+victims|受害者
+witnesses|证人
+spectators|观众
+participants|参与者
+melted|融化的
+disappeared|消失的
+thirsty|口渴的
+satisfied|满意的
+famished|极度饥饿的
+exhausted|精疲力竭的
+pod|一群
+bevy|一群
+class|班级
+brood|一窝
+took in|领会
+took on|承担
+took off|起飞
+took out|取出
+bill|账单
+fee|费用
+ticket|票
+receipt|收据
+excite|使兴奋
+inspire|激励
+puzzle|使困惑
+amuse|逗乐
+sincere|真诚的
+patient|耐心的
+diligent|勤奋的
+persistent|坚持的
+food|食物
+cutlery|餐具
+materials|材料
+ingredients|原料
+relieved|如释重负的
+surprised|惊讶的
+contented|满足的
+asked|询问
+invited|邀请
+offered|提供
+advised|建议
+myself|我自己
+himself|他自己
+ourselves|我们自己
+themselves|他们自己
+bang|重击
+crash|碰撞
+splash|飞溅
+smash|打碎
+crept|爬行
+limped|跛行
+strolled|散步
+shuffled|拖着脚走
+honest|诚实的
+inspiring|鼓舞人心的
+unusual|不寻常的
+encouraging|鼓励人的
+price|价格
+saving|储蓄
+expense|开支
+total|总计
+entire|整个的
+thorough|彻底的
+complete|完整的
+edited|编辑过的
+written|书面的
+illustrated|有插图的
+reviewed|审查过的
+pillar|柱子
+cabinet|橱柜
+window|窗户
+all ears|全神贯注地听
+in hot water|陷入困境
+the apple of his eye|他的掌上明珠
+turning over a new leaf|改过自新
+experiment|实验
+competition|比赛
+performance|表演
+announcement|公告
+murky|黑暗的
+cooling|冷却的
+gloomy|阴暗的
+sparkling|闪闪发光的
+erased|擦除
+grabbed|抓住
+vacuumed|用吸尘器打扫
+disinfected|消毒
+wilful|任性的
+careful|仔细的
+deceitful|欺骗的
+resentful|愤恨的
+fleet|舰队
+deck|甲板
+panel|面板
+bouquet|花束
+sit on the fence|保持中立
+lead by the nose|牵着鼻子走
+bite the hands that feed you|恩将仇报
+put the cart before the horse|本末倒置
+lunge|猛冲
+scoot|疾走
+ramble|漫步
+saunter|闲逛
+consistent|一致的
+resistant|抵抗的
+insistent|执着的
+looked up|查找
+looked for|寻找
+looked into|调查
+looked after|照顾
+rang|响了
+rings|响铃
+has rung|已经响过
+is ringing|正在响
+fly|飞
+flew|飞过
+flies|飞行
+are flying|正在飞
+captured|捕获
+collected|收集
+controlled|控制
+confiscated|没收
+teased|取笑
+whined|抱怨
+grinned|咧嘴笑
+frowned|皱眉
+diary|日记
+report|报告
+directory|目录
+handbook|手册
+plan|计划
+route|路线
+location|位置
+destination|目的地
+amazed|惊讶的
+amused|被逗乐的
+annoyed|恼怒的
+ashamed|羞愧的
+loyal|忠诚的
+daring|大胆的
+helpful|乐于助人的
+curious|好奇的
+read|阅读
+reads|阅读
+is reading|正在阅读
+was reading|曾经在阅读
+need|需要
+might|可能
+would|将会
+should|应该
+solving|解决
+conducting|进行
+researching|研究
+investigating|调查
+viewers|观众
+criminals|罪犯
+suspects|嫌疑犯
+slowly|缓慢地
+promptly|迅速地
+hesitantly|犹豫地
+reluctantly|不情愿地
+rim|边缘
+brim|边缘
+brink|边缘
+edge|边缘
+in broad daylight|光天化日之下
+in the nick of time|在关键时刻
+at the eleventh hour|在最后时刻
+once in a blue moon|千载难逢
+turned in|上交
+turned up|出现
+turned out|结果是
+turned over|翻倒
+recipe|食谱
+equipment|设备
+scuffled|扭打
+scorched|烧焦
+scrunched|揉皱
+scampered|蹦跳
+limited|有限的
+admitted|被承认的
+prohibited|被禁止的
+obstructed|被阻碍的
+cheerful|愉快的
+cautious|谨慎的
+concerned|关心的
+came in|进入
+came to|恢复
+came up|出现
+came down|下降
+knit|编织
+build|建造
+stamp|盖章
+weave|编织
+slept|睡过
+sleeps|睡觉
+has slept|已经睡过
+is sleeping|正在睡觉
+visit|访问
+visited|访问过
+was visiting|曾经在访问
+have visited|已经访问过
+take|拿
+will take|将拿
+have taken|已经拿
+were taking|曾经在拿
+evicted|驱逐
+expelled|开除
+escaped|逃脱
+evacuated|疏散
+begged|乞求
+pleaded|恳求
+apologised|道歉
+complained|抱怨
+chided|责骂
+shouted|喊叫
+approved|批准
+commended|表扬
+as brave as a lion|勇猛如狮
+as happy as a lark|快乐如云雀
+as quick as lightning|快如闪电
+as stubborn as a mule|固执如骡
+floods|洪水
+famine|饥荒
+infection|感染
+diseases|疾病
+televised|电视转播
+published|出版
+composed|创作
+performed|表演
+is showing|正在展示
+has shown|已经展示
+showed|展示过
+shows|展示
+buy|买
+bought|买过
+was buying|曾经在买
+have bought|已经买过
+gentle|温柔的
+polite|礼貌的
+considerate|体贴的
+menu|菜单
+manual|手册
+schedule|时间表
+stung|蜇伤
+struck|打击
+wounded|受伤
+poisoned|中毒
+exactly|精确地
+rightly|正确地
+correctly|正确地
+completely|完全地
+wind|风
+drought|干旱
+storm|风暴
+blizzard|暴风雪
+stiff|僵硬的
+sturdy|结实的
+heavy|重的
+powerful|强大的
+judge|法官
+coach|教练
+umpire|裁判员
+referee|裁判
+fairness|公平
+teamwork|团队合作
+determination|决心
+sportsmanship|体育精神
+angry|生气的
+upset|沮丧的
+frightened|受惊吓的
+disappointed|失望的
+cried|哭泣
+instructed|指示
+mumbled|嘟囔
+requested|请求
+sign up|注册
+sign in|登录
+sign off|签退
+sign over|签署转让
+take sides|偏袒一方
+get the ball rolling|开始行动
+see eye to eye|意见一致
+put on a brave front|强装勇敢
+humble|谦逊的
+grateful|感激的
+courteous|有礼貌的
+thoughtful|体贴的
+called out|叫喊
+bored|无聊的
+clinked|叮当作响
+softened|软化
+trip|旅行
+slip|滑倒
+skid|打滑
+move|移动
+peer|窥视
+view|观看
+watch|观看
+examine|检查
+guest|客人
+visitor|访客
+passer-by|路人
+passenger|乘客
+jealous|嫉妒的
+suspicious|怀疑的
+protective|保护的
+located|定位
+cleared|清除
+disrupted|扰乱
+festival|节日
+ceremony|仪式
+celebration|庆祝活动
+presentation|展示
+turn to|求助于
+turn in|上交
+turn over|翻过来
+turn down|拒绝
+clumsy|笨拙的
+drowsy|昏昏欲睡的
+awkward|笨拙的
+furious|狂怒的
+anxious|焦虑的
+slid|滑落
+slipped|滑倒
+stepped|踏
+stomped|跺脚
+audience|观众
+onlookers|旁观者
+competitors|参赛者
+strived|努力
+sieved|筛选
+shoved|猛推
+swerved|突然转向
+ignorant|无知的
+ferocious|凶猛的
+ungrateful|忘恩负义的
+fiery|炽热的
+bizarre|奇异的
+chaotic|混乱的
+devastating|毁灭性的
+resentment|怨恨
+predicament|困境
+embarrassment|尴尬
+accomplishment|成就
+cowed|恐吓
+loathed|厌恶
+numbed|麻木
+discouraged|气馁
+oven|烤箱
+freezer|冰柜
+toaster|烤面包机
+cupboard|橱柜
+paws|爪子
+claws|爪子
+beaks|喙
+hooves|蹄
+lowest|最低的
+highest|最高的
+deepest|最深的
+heaviest|最重的
+untied|解开
+unrolled|展开
+unlocked|解锁
+unwrapped|拆开包装
+terrified|恐惧的
+embarrassed|尴尬的
+rattle|发出咔嗒声
+sway|摇摆
+bounce|弹跳
+joyous|快乐的
+negligent|疏忽的
+generous|慷慨的
+hauled|拖拽
+collided|碰撞
+skidded|打滑
+snapped|折断
+inspectors|检查员
+hollered|大喊
+muttered|嘟囔
+squeaked|尖叫
+whispered|低语
+access|访问
+assess|评估
+achieve|实现
+put in|放入
+put on|穿上
+put up|搭起
+put off|推迟
+alarming|令人担忧的
+mystical|神秘的
+miraculous|奇迹般的
+spectacular|壮观的
+review|回顾
+register|登记
+recollect|回忆
+recognise|认出
+fled|逃跑
+ambled|缓行
+trudged|跋涉
+sprinted|冲刺
+motorists|驾车者
+customers|顾客
+commuters|通勤者
+pedestrians|行人
+gazed|凝视
+glinted|闪烁
+glanced|瞥见
+glimpsed|一瞥
+warily|警惕地
+excitedly|兴奋地
+carelessly|粗心地
+frantically|疯狂地
+athletes|运动员
+journalists|记者
+performers|表演者
+supporters|支持者
+strict|严格的
+observant|观察力敏锐的
+understanding|理解人的
+step in|介入
+step up|提高
+step out|出去
+step down|下台
+adapt|适应
+abuse|滥用
+acquire|获得
+innocent|无辜的
+infamous|声名狼藉的
+indignant|愤慨的
+inquisitive|好奇的
+instructing|指导
+murmuring|低语
+threatening|威胁
+interrogating|审问
+frail|虚弱的
+weak|虚弱的
+fragile|脆弱的
+bystanders|旁观者
+vain|虚荣的
+proud|骄傲的
+arrogant|傲慢的
+snobbish|势利的
+appliances|电器
+instructions|说明
+accessories|配件
+burst|爆裂
+spoilt|溺爱
+cracked|破裂
+arranged|安排
+displayed|展示
+decorated|装饰
+organised|组织
+filthy|肮脏的
+smooth|光滑的
+attractive|有吸引力的
+fiddled|摆弄
+flickered|闪烁
+fumbled|摸索
+frolicked|嬉戏
+attacks|攻击
+bruises|瘀伤
+injuries|伤害
+frugal|节俭的
+stingy|吝啬的
+thrifty|节俭的
+spendthrift|挥霍者
+theatre|剧院
+nursery|托儿所
+stadium|体育场
+laboratory|实验室
+faded|褪色
+crumpled|起皱
+splattered|溅污
+casualties|伤亡者
+eyewitnesses|目击者
+paramedics|医护人员
+startled|惊吓的
+excited|兴奋的
+routine|常规的
+familiar|熟悉的
+common|常见的
+well-known|众所周知的
+sincerely|真诚地
+anxiously|焦虑地
+profusely|大量地
+zealously|热情地
+drains|排水沟
+puddles|水坑
+fountains|喷泉
+reservoirs|水库
+jogged|慢跑
+championship|冠军
+spoke|说话
+screaming|尖叫
+squeaking|吱吱叫
+screeching|发出刺耳声
+stammering|口吃
+dry|干的
+spicy|辛辣的
+greasy|油腻的
+browse|浏览
+analyse|分析
+observe|观察
+debris|碎片
+leftover|剩菜
+garbage|垃圾
+greenery|绿植
+tree|树
+bush|灌木
+plant|植物
+shrub|灌木丛
+aisle|过道
+alley|小巷
+track|小径
+corridor|走廊
+gingerly|小心翼翼地
+recklessly|鲁莽地
+inconsistently|不一致地
+ways|方法
+forms|形式
+benefits|好处
+tiring|累人的
+satisfactory|令人满意的
+complicated|复杂的
+disappointing|令人失望的
+detect|察觉
+witness|目击
+revealed|揭示
+exhibited|展览
+demonstrated|演示
+support|支持
+attention|注意力
+permission|允许
+acceptance|接受
+serious|严肃的
+ambitious|有雄心的
+dangerous|危险的
+adventurous|爱冒险的
+herself|她自己
+mule|骡子
+band|一伙
+troupe|剧团
+peeked|窥视
+spotted|发现
+squinted|眯眼看
+lift a finger|帮忙
+keep your eyes peeled|保持警惕
+live from hand to mouth|勉强糊口
+goodness|善良
+frankness|坦率
+weakness|弱点
+awareness|意识
+scurried|疾走
+wandered|漫步
+quietly|安静地
+sneakily|偷偷地
+gracefully|优雅地
+suspiciously|怀疑地
+outline|概述
+account|描述
+description|描写
+explanation|解释
+intrude|侵入
+interfere|干涉
+interrupt|打断
+intersect|相交
+bellowed|吼叫
+stammered|口吃
+convinced|说服
+threatened|威胁
+replace|替换
+keenly|敏锐地
+curiously|好奇地
+dejectedly|沮丧地
+vacation|假期
+visitation|探望
+expedition|远征
+usually|通常
+instantly|立即
+gradually|逐渐
+eventually|最终`;
+const BOOKS = [{id: 'P4', name: 'P4 词汇'}, {id: 'P5', name: 'P5 词汇'}, {id: 'P6', name: 'P6 词汇'}, {id: 'KET', name: 'KET 词汇'}];
 const BANK = [];
 for (let i = 0; i < ALL.length; i += 50) BANK.push({book: 'P5', name: `第 ${i + 1}–${Math.min(i + 50, ALL.length)} 个`, words: ALL.slice(i, i + 50)});
 (() => {
@@ -3665,12 +4304,12 @@ for (let i = 0; i < ALL.length; i += 50) BANK.push({book: 'P5', name: `第 ${i +
     for (let j = 0; j < parts; j++) BANK.push({book: 'KET', name: parts > 1 ? `${label} 开头（${j + 1}/${parts}）` : `${label} 开头`, words: words.slice(j * size, (j + 1) * size)});
   }
 })();
-/* P6 groups go after KET so the group ids saved by students stay the same. */
-(() => {
-  const p6 = RAW_P6.trim().split('\n').map(l => l.split('|').map(s => s.trim())).filter(p => p.length === 2 && p[0] && p[1]);
-  for (let i = 0; i < p6.length; i += 50) BANK.push({book: 'P6', name: `第 ${i + 1}–${Math.min(i + 50, p6.length)} 个`, words: p6.slice(i, i + 50)});
-})();
-const BANK_NOTE = '老师词库：P5、P6 英语词汇表和 KET（A2）词汇表，重复出现的单词只算一次';
+/* Newer books are added at the end of BANK so the group ids saved by students stay the same. */
+for (const [book, raw] of [['P6', RAW_P6], ['P4', RAW_P4]]) {
+  const ws = raw.trim().split('\n').map(l => l.split('|').map(s => s.trim())).filter(p => p.length === 2 && p[0] && p[1]);
+  for (let i = 0; i < ws.length; i += 50) BANK.push({book, name: `第 ${i + 1}–${Math.min(i + 50, ws.length)} 个`, words: ws.slice(i, i + 50)});
+}
+const BANK_NOTE = '老师词库：P4、P5、P6 英语词汇表和 KET（A2）词汇表，重复出现的单词只算一次';
 
 const MIN = 60e3, HR = 36e5, DAY = 864e5;
 const INT = [5*MIN, 30*MIN, 12*HR, DAY, 2*DAY, 4*DAY, 7*DAY, 15*DAY];
