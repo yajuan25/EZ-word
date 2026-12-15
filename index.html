@@ -64,6 +64,7 @@ aside{display:grid;gap:18px}
 .panel{border:2px solid var(--line);border-radius:18px;padding:20px}
 .panel h3{margin:0 0 12px;font-size:18px}
 .books{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.books .bk:last-child:nth-child(odd){grid-column:1/-1}
 .bk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:56px;font-weight:700;font-size:17px;text-align:left;white-space:nowrap;min-width:0}
 .bk small{font-weight:400;font-size:13px;color:var(--mut)}
 .bk:hover{border-color:var(--ink)}
@@ -4290,7 +4291,812 @@ usually|通常
 instantly|立即
 gradually|逐渐
 eventually|最终`;
-const BOOKS = [{id: 'P4', name: 'P4 词汇'}, {id: 'P5', name: 'P5 词汇'}, {id: 'P6', name: 'P6 词汇'}, {id: 'KET', name: 'KET 词汇'}];
+const RAW_P3 = `
+a bunch of keys|一串钥匙
+a hearty meal|一顿丰盛的饭菜
+a loaf of bread|一条面包
+abandon|放弃
+abandon a plan|放弃计划
+accept|接受
+accidentally|不小心地
+accompany|陪伴
+achieve a goal|实现目标
+act of kindness|善举
+active|活跃的
+acute|敏锐的
+acute sense of hearing|敏锐的听觉
+adjust|调整
+admire|钦佩；欣赏
+admission|入场；入场费
+adopt|收养
+adopt a dog|领养一只狗
+adoptive parents|养父母
+adorable|可爱的
+adult|成年人
+adventure|冒险
+advertisement|广告
+advise|劝告；建议
+affectionate|充满爱意的
+affordable|负担得起的
+after all|毕竟；原来
+against|反对
+aggressive|好斗的
+agreeable|令人愉快的；乐于同意的
+aim|目的
+alarm|使惊慌
+album|相册
+alert|提醒；警告；警觉的
+all by oneself|独自；靠自己
+allow|允许
+amaze|使惊奇
+amazing|令人惊奇的；令人惊叹的
+amount|数量
+amused|觉得好笑的
+announcement|通知；广播
+annoyed|恼怒的
+anxious|焦急的
+anxiously|焦急地
+apologise|道歉
+apparatus|仪器；装置
+appreciate|感激；欣赏
+approach|走近
+arch one's eyebrows|扬起眉毛
+artist|艺术家
+artwork|艺术作品
+as blind as a bat|视力极差；像蝙蝠一样看不见
+as busy as a bee|像蜜蜂一样忙碌
+as fierce as a lion|像狮子一样凶猛
+as graceful as a swan|像天鹅一样优雅
+as hungry as a bear|像熊一样饥饿
+as proud as a peacock|像孔雀一样骄傲
+as timid as a mouse|像老鼠一样胆小
+as wise as an owl|像猫头鹰一样聪明
+ascend|往上爬；上升
+ashamed|羞愧的
+assignment|作业
+astronaut|宇航员
+at a time|一次；每次
+at dawn|在黎明时
+at the last minute|在最后一刻
+attack|攻击
+attempt|尝试
+attraction|吸引人的项目
+attractive|有吸引力的
+audience|观众
+author|作者
+automatic|自动的
+available|可获得的；可使用的
+award|奖项
+badge|徽章
+badly|非常；迫切地
+bake|烘烤
+bare-footed|赤脚的
+battery pack|电池组
+be admitted to hospital|住院
+be blessed with|有幸得到
+be interested in|对……感兴趣
+beamed|眉开眼笑
+beaming|笑容满面的
+beehive|蜂巢
+beetle|甲虫
+beg|乞求
+belong to|属于
+beneath|在……下面
+bestseller|畅销书
+betray|背叛
+beyond|超过
+bite|咬
+blessed|受到祝福的；有幸的
+blissful|极幸福的
+block|阻挡
+board a bus|上公共汽车
+boast|吹嘘
+bond|建立感情
+booming|隆隆声
+booth|摊位
+borrow|借入
+bountiful|丰富的；充足的
+bowl|碗
+branch|树枝
+breathtaking|令人惊叹的
+brick|砖块
+brochure|宣传小册子
+bruise|瘀青
+bundle up|捆成一束
+burglar|入室盗窃者
+busker|街头艺人
+buzz with excitement|兴奋不已
+by themselves|他们独自地
+cactus|仙人掌
+caffeine|咖啡因
+calm|冷静的；平静的
+campsite|露营地
+canteen|食堂
+canvas|画布
+capture|捕捉；拍摄
+cardboard|硬纸板
+carelessly|粗心地
+carnival|嘉年华；游乐活动
+cast a shadow|投下影子
+category|类别
+cave|洞穴
+celebrate|庆祝
+celebration|庆祝活动
+certificate|证书
+challenging|有挑战性的
+change one's mind|改变主意
+charge into|冲进
+chase|追赶
+chase away|赶走
+chatter|喋喋不休地说
+check on|查看情况
+cheer|欢呼；加油
+cheerful|开朗的；愉快的；乐观的
+cheetah|猎豹
+chef|厨师
+chemical|化学物质
+chess set|一副国际象棋
+chickenpox|水痘
+chuckled|轻声笑了起来
+claim|声称
+clap|鼓掌
+close-knit|关系亲密的
+cloth|布
+clumsily|笨手笨脚地
+clutter|杂乱的东西
+coach|教练
+cockroach|蟑螂
+collect|收集
+colony|群体；群落
+comforted|受到安慰的
+commend|表扬
+comment|评论
+communicate|交流
+companion|伙伴
+compassion|同情心
+compete against|与……竞争
+competition|比赛
+competitor|参赛者
+complain|抱怨
+complaint|抱怨
+complete|完成
+concerned|担心的；在意的
+concerned about|担心
+confident|自信的
+confused|困惑的
+congratulate|祝贺
+conscientious|认真负责的
+consider|考虑
+considerate|体贴的
+console|安慰
+construction site|建筑工地
+contagious|有传染性的
+contain|含有
+contented|满足的
+contest|竞赛
+continue|继续
+corner|把……逼入角落
+corridor|走廊
+courageous|勇敢的
+cousin|堂（表）兄弟姐妹
+crawl|爬行
+creation|创作；作品
+creative|有创意的；有创造力的
+creativity|创造力
+creature|生物；动物
+cub|幼兽
+cuddly|适合搂抱的
+curious|好奇的
+cutlery|餐具（刀、叉、匙等）
+damage|损坏
+dare|敢于
+day by day|一天天地
+delicious|美味的
+delighted|非常高兴的
+deliver|递送
+dentist|牙医
+desperately|迫切地；非常渴望地
+despite|尽管
+destination|目的地
+destroy|破坏；摧毁
+determined|下定决心的
+dictionary|词典
+diligent|勤奋的
+diligently|勤奋地
+dirt|污垢
+disappear|消失
+disappointed|失望的
+discouraged|灰心的
+discover|发现
+disease|疾病
+dish|菜肴
+dispenser|分配器；取用装置
+display|展示；陈列
+dissatisfied|不满意的
+distance|距离
+donate|捐赠
+doorbell|门铃
+drenched|浑身湿透的
+drought|干旱
+dustbin|垃圾桶
+duty|职责
+eagle|鹰
+earn|赚取
+earn money|赚钱
+easel|画架
+edge|边缘
+effect|影响
+effort|努力
+elderly|年老的
+enclosure|围栏；圈养区
+encourage|鼓励
+engrossed|全神贯注的
+engrossed in|专心于
+enquiry|询问；咨询
+ensure|确保
+enthusiastically|热情地
+entire|整个的
+environment|环境
+equal|相等的
+equipment|设备；用具
+escape|逃脱
+especially|尤其
+event|活动；事件
+eventually|最终
+evil|邪恶的
+excellent|优秀的；极好的
+excited|兴奋的
+exclaim|惊呼
+exhausted|筋疲力尽的
+exhibition|展览
+expect|预料
+expensive|昂贵的
+experience|经历；经验
+explanation|解释
+explore|探索
+extremely|极其；非常
+eyebrow|眉毛
+eyes lit up|眼睛一亮
+eyesight|视力
+faint|虚弱的；快要晕倒的
+faithful|忠诚的
+famous|著名的
+fan-like|像扇子一样的
+fascinated|着迷的
+fascinating|迷人的；引人入胜的
+favourite|最喜爱的
+fearless|无所畏惧的
+ferocious|凶猛的
+fiddle|小提琴
+fierce|猛烈的；凶猛的
+find out|查明
+fire alarm|火警警报
+fish out|捞出
+fishing net|渔网
+flash|闪现；一闪而过
+flat|公寓；组屋
+flight|飞行；一群飞鸟
+flock|一群（鸟或羊）
+flour|面粉
+folk|人们
+folks|人们
+follow orders|服从命令
+fondly|充满爱意地
+food package|食品包裹
+footsteps|脚步声
+for the sake of|为了
+forgetful|健忘的
+forgive|原谅
+fork|叉子
+fortunate|幸运的
+fragile|易碎的
+frail|虚弱的
+frantically|慌乱地
+free of charge|免费的
+front row|前排
+frown|皱眉
+frowned|皱起眉头
+frustrated|沮丧的；懊恼的
+fungus|真菌
+fur|动物的毛
+furious|非常愤怒的
+galaxy|星系
+gather|收集
+gather materials|收集材料
+generous|慷慨的
+gentle|轻柔的；温和的
+get married|结婚
+giggled|咯咯地笑了起来
+gingerly|小心翼翼地
+give out|分发
+give up|放弃
+gladly|乐意地
+glare|怒视
+go through|仔细查看
+goodie bag|礼品袋
+grab|抓住
+gracefully|优雅地
+graciously|礼貌而亲切地
+gradually|逐渐地
+grain|谷物
+grains|谷粒
+grasshopper|蚱蜢
+grassland|草原
+grateful|感激的
+gratefully|感激地
+greedy|贪婪的
+greet|打招呼
+groan|呻吟
+growl|低吼
+grumble|抱怨；嘟囔
+guppy|孔雀鱼
+habitat|栖息地
+hamster|仓鼠
+hand sanitiser|洗手消毒液
+hardworking|勤劳的
+harmful|有害的
+headscarf|头巾
+heal|愈合
+healthy|健康的
+heartbeat|心跳
+hearty meal|丰盛的一餐
+heavy|沉重的
+heed the advice|听从劝告
+helmet|头盔
+hesitation|犹豫
+highlight|亮点；精彩部分
+hiking|徒步旅行
+homeless|无家可归的
+hoot|猫头鹰的叫声
+humbly|谦卑地
+hunger|饥饿
+hunt|猎捕
+hurriedly|匆忙地
+ideal|理想的
+ignore|忽视；不理会
+imagination|想象力
+immediately|立即
+impatient|不耐烦的
+impossible|不可能的
+impress|给……留下深刻印象
+impressively|令人印象深刻地
+in a flash|转眼间
+in action|在活动中；在行动中
+in case|以防
+in charge of|负责
+in dismay|惊愕地；沮丧地
+in good health|身体健康
+in horror|惊恐地
+in hot soup|陷入麻烦
+in the wild|在野外
+incessantly|不停地
+independently|独立地
+injured|受伤的
+innocently|无辜地
+inquisitive|好奇的
+insect|昆虫
+inspect|检查
+instantly|立即
+instead|代替；反而
+instruct|指示；吩咐
+instrument|乐器；仪器
+intelligence|智力
+intelligent|聪明的
+interested in|对……感兴趣
+intruder|闯入者
+invention|发明
+invincible|不可战胜的
+invite|邀请
+iron|熨烫
+jaw|颌；下巴
+jaw dropped|惊讶得张开嘴
+jealous|嫉妒的
+jiggle|轻轻快速摇动
+jog|慢跑
+joyfully|快乐地
+judge|评委；裁判
+judging criteria|评判标准
+keen|热切的；渴望的
+kindly|亲切地
+kindness|善良；善意
+knee-deep|深及膝盖的
+kneel|跪下
+knock off|碰落
+land on|降落在……上
+lap|大腿上方（坐着时）
+lead to|导致
+leap|跳跃
+leap forward|向前跳
+leave in peace|不打扰
+lighthouse|灯塔
+lighthouse keeper|灯塔管理员
+limited slots|名额有限
+lioness|母狮
+litter|垃圾；乱扔垃圾
+litterbug|乱丢垃圾的人
+lively|活泼的；热闹的
+local|当地的
+locate|找到；确定位置
+lock|锁上
+lonely|孤独的
+long for|渴望
+long-awaited|期待已久的
+longingly|渴望地
+look after|照顾
+look for|寻找
+look forward to|期待
+look into|调查；查看
+look out for|照顾；留意
+look up|查阅
+lose track of|失去……的踪迹
+lower|低下；降低
+loyal|忠诚的
+lyrics|歌词
+machine|机器
+magazine|杂志
+mainly|主要地
+make a difference|带来改变
+make a dream come true|实现梦想
+mammal|哺乳动物
+manage to|设法做到
+marriage|婚姻
+match|比赛
+materials|材料
+mean|刻薄的
+medical bill|医疗账单
+menacingly|威胁地；凶狠地
+mess|一团糟
+mildly|轻微地；温和地
+mind|介意
+mischievous|调皮的
+miserable|痛苦的；非常难过的
+misfortune|不幸；厄运
+missing|不见的；丢失的
+mouth agape|嘴巴张得大大的
+move|棋步；动作
+mural|壁画
+murmuring|低语声；轻柔的响声
+musician|音乐家
+mutter|低声嘟囔
+nasty|恶劣的；令人讨厌的
+nearby|附近的
+needy|贫困的；需要帮助的
+neighbourhood|邻里；社区
+nervous|紧张的
+nervousness|紧张不安
+nest|鸟巢
+newspaper|报纸
+nibble|小口啃食
+nod|点头
+notice|注意到
+obey|服从
+observe|观察
+occur|发生
+odour|气味（多指臭味）
+offer|主动提出
+officer|官员；工作人员
+on duty|值班
+on land|在陆地上
+on one's own|独自地
+opening|开口
+operation|手术
+opponent|对手
+orderly manner|有秩序的方式
+ounce|盎司；少量
+outburst|突然的情绪爆发
+outrageous|令人气愤的；离谱的
+over-consumed|过量摄入的
+overjoyed|欣喜若狂的
+owl|猫头鹰
+owner|主人
+pack|一群（狼等动物）
+pack up|收拾东西
+palm|手掌
+participant|参加者
+participate|参加
+particular|特定的
+passer-by|路人
+pat|轻拍
+patient|有耐心的
+patrol|巡逻
+pay close attention to|密切注意
+peaceful|平静的；安宁的
+peanut butter|花生酱
+perform|履行；执行
+perform tricks|表演把戏
+performance|表演；表现
+permission|许可；允许
+persevere|坚持不懈
+pharmacist|药剂师
+photo booth|拍照亭
+pickpocket|扒窃；扒手
+picnic|野餐
+picnic basket|野餐篮
+pie|馅饼
+pile|一堆
+pitch a tent|搭帐篷
+plain water|白开水
+plant fiber|植物纤维
+play one's part|尽自己的一份力
+playful|爱玩耍的
+pleaded|恳求
+please|使满意
+pleased|高兴的；满意的
+point out|指出
+poke|戳；刺
+politely|有礼貌地
+pollute|污染
+portrait|肖像画
+position|位置
+postman|邮递员
+pot|锅
+potted plant|盆栽植物
+pounce on|猛扑向
+pound|（心脏）剧烈跳动
+pouring heavily|下着倾盆大雨
+powerful|强有力的
+practise|实践；练习
+praise|表扬
+prefect|学生领袖；纪律委员
+prepare|准备
+presence|在场；存在
+prevent|防止
+prey|猎物
+prickle|尖刺（如植物的小刺）
+pride|骄傲；自负
+printer|打印机
+prize|奖品
+prod|捅；戳
+promise|承诺；答应
+properly|正确地；适当地
+protect|保护
+proud|自豪的
+proudly|自豪地
+punctually|准时地
+punish|惩罚
+puppy|小狗
+purchase|购买
+purring|呼噜声
+purse|钱包
+put a stop to|制止
+put back|放回原处
+put on|穿上
+put out|扑灭
+put skills to the test|检验技能
+put up|搭建；张贴
+quarrel|争吵
+quietly|安静地
+quit|退出；放弃
+race|赛跑；竞赛
+raincoat|雨衣
+rainy weather|下雨的天气
+rattan|藤条
+readily|爽快地
+realise|意识到
+reasonably priced|价格合理的
+recent|最近的
+recess|课间休息时间
+recipe|食谱
+recklessly|鲁莽地
+recklessness|鲁莽
+recognise|认出
+recyclable|可回收的
+recyclable materials|可回收材料
+recycling|回收利用
+refuse|拒绝
+register|报名；登记
+registration|报名；登记
+regret|后悔
+relative|亲戚
+release|释放；放归
+remain|剩下；仍然存在
+remark|说道；评论
+remind|提醒
+remove|移除
+report|报告；汇报
+reprimand|训斥
+request|请求
+rescue|营救；救出
+resident|居民
+respect|尊重
+response|回应
+responsible|负责任的
+retired|退休的
+retirement|退休
+revision|复习
+reward|奖赏
+ring|（铃）响
+ripple|涟漪
+roam|漫游；四处走动
+rowdy|吵闹的
+rumble|发出隆隆声；（肚子）咕咕叫
+rummage|翻找
+run out of|用完
+rustling|沙沙声
+sack|大袋
+Samsui woman|三水女工；红头巾女工
+satisfied|满意的
+satisfy|使满意
+save the environment|保护环境
+scenery|景色
+scowl|生气地皱眉；怒视
+scraps|废料；碎片
+scratch|抓；挠
+scrub|用力擦洗
+scurry|急匆匆地跑
+scuttle|急促地小步跑
+search everywhere|到处寻找
+security|安全保卫
+see the brighter side|看到好的一面
+seed|种子
+seldom|很少
+select|挑选
+selfish|自私的
+sense|察觉
+sense of hearing|听觉
+sequence|顺序
+serious tone|严肃的语气
+seriously|认真地
+shake hands|握手
+shelf|架子
+shell|壳
+sheltered walkway|有遮盖的走道
+shocked|震惊的
+shophouse|店屋（楼下开店，楼上住人）
+shore|岸边
+short distance|短距离
+show-off|爱炫耀的人
+showcase|展示
+shrink|缩小
+shyly|害羞地
+sibling|兄弟姐妹
+side gate|侧门
+sigh|叹气
+sign|迹象
+sign up|报名
+silent|安静的；无声的
+simple life|简单朴素的生活
+sing-along|跟唱活动
+situation|处境；情况
+skill|技能
+skyline|城市建筑映衬出的天际线
+sleep soundly|睡得很熟
+slippery|湿滑的；容易滑倒的
+slither|滑行（像蛇一样）
+slow down|放慢速度；减慢
+snail|蜗牛
+snatch|一把夺走
+sneer|冷笑
+sob|抽泣
+soccer|足球
+softly|轻声地
+soldier|士兵
+solve|解决
+sow|播种
+space|太空
+species|物种
+spill the beans|泄露秘密
+spoil|损坏；破坏
+sponsor|赞助者；赞助商
+spot|发现；看见
+spread|传播
+sputter|结结巴巴地说
+squat|蹲下
+squirrel|松鼠
+stadium|体育场
+stagnant water|积水（不流动的水）
+staircase|楼梯
+stammer|结巴地说
+stand a chance|有机会
+stargazing|观星
+starting line|起跑线
+startle|使吃惊；使惊吓
+startled|受惊的
+starve|挨饿
+stay afloat|浮在水面上
+steadily|稳定地
+steep|陡峭的
+stew|炖菜
+stomp|跺着脚走
+store|储存
+storm off|气冲冲地离开
+stranger|陌生人
+stream|小溪
+strict|严格的
+stride|迈大步走
+stroll|散步；悠闲地走
+struggle|挣扎；搏斗
+stuffed toy|毛绒玩具
+subject|学科
+substance|物质
+successfully|成功地
+suddenly|突然地
+suggest|建议
+sum|金额
+summit|山顶
+sunflower|向日葵
+supervisor|主管
+support oneself|自食其力；养活自己
+supported|受到支持的
+surgeon|外科医生
+suspicious|可疑的；起疑心的
+swarm|一大群（昆虫）
+sway|摇摆
+sweaty|出汗的
+symbol|象征；符号
+take a glance|瞥一眼
+take care of|照顾；爱护
+take over|接管；接替
+take part in|参加
+task|任务
+tear apart|拆散
+technique|技巧
+telescope|望远镜
+terrible|可怕的；糟糕的
+theme|主题
+throw away|扔掉
+tiny|极小的
+tip|倾斜
+tirelessly|不知疲倦地
+tiring|令人疲倦的
+tissue paper|纸巾
+to one's heart's content|尽情地
+touched|感动的
+tower|塔
+training|训练
+trap|陷阱；捕捉装置
+tray|托盘
+treat patients|治疗病人
+trophy|奖杯
+troublesome|麻烦的
+trust|信任
+tusk|长牙（如象牙）
+twisted ankle|扭伤的脚踝
+uncontrollably|无法控制地
+unfortunately|不幸的是
+uniform|制服
+unwilling|不愿意的
+unwrap|拆开包装
+up to|多达；高达
+upset|难过的；心烦的
+upset stomach|胃部不适
+used|用过的；二手的
+utter|说出
+variety|多种多样
+various|各种各样的
+vet|兽医
+villager|村民
+visitor|访客
+volunteer|志愿者
+voucher|礼券
+waddle|摇摇摆摆地走
+wade|涉水行走
+wait for one's turn|等待轮到自己
+wander|闲逛；漫步
+warm up|热身
+warn|警告；提醒
+wart|疣；皮肤上的小突起
+waterway|水道
+weed|杂草；水草
+weight gain|体重增加
+well-liked|受人喜爱的
+whiskers|动物的胡须
+whisper|低声说
+whispered|小声说
+wide smile|灿烂的笑容
+widen|睁大；变宽
+wiggle|扭动；摆动
+wild boar|野猪
+wipe|擦拭
+wispy|稀疏纤细的（头发）
+wither|枯萎
+wizard|巫师
+wonder|想知道
+worth|价值；值……钱
+wrench|猛拉；猛扭
+yell|大喊
+zookeeper|动物园管理员`;
+const BOOKS = [{id: 'P3', name: 'P3 词汇'}, {id: 'P4', name: 'P4 词汇'}, {id: 'P5', name: 'P5 词汇'}, {id: 'P6', name: 'P6 词汇'}, {id: 'KET', name: 'KET 词汇'}];
 const BANK = [];
 for (let i = 0; i < ALL.length; i += 50) BANK.push({book: 'P5', name: `第 ${i + 1}–${Math.min(i + 50, ALL.length)} 个`, words: ALL.slice(i, i + 50)});
 (() => {
@@ -4305,11 +5111,15 @@ for (let i = 0; i < ALL.length; i += 50) BANK.push({book: 'P5', name: `第 ${i +
   }
 })();
 /* Newer books are added at the end of BANK so the group ids saved by students stay the same. */
-for (const [book, raw] of [['P6', RAW_P6], ['P4', RAW_P4]]) {
+for (const [book, raw] of [['P6', RAW_P6], ['P4', RAW_P4], ['P3', RAW_P3]]) {
   const ws = raw.trim().split('\n').map(l => l.split('|').map(s => s.trim())).filter(p => p.length === 2 && p[0] && p[1]);
-  for (let i = 0; i < ws.length; i += 50) BANK.push({book, name: `第 ${i + 1}–${Math.min(i + 50, ws.length)} 个`, words: ws.slice(i, i + 50)});
+  for (let i = 0; i < ws.length; i += 50) {
+    const end = ws.length - (i + 50) < 10 ? ws.length : i + 50; /* a tiny last group joins the one before */
+    BANK.push({book, name: `第 ${i + 1}–${end} 个`, words: ws.slice(i, end)});
+    if (end === ws.length) break;
+  }
 }
-const BANK_NOTE = '老师词库：P4、P5、P6 英语词汇表和 KET（A2）词汇表，重复出现的单词只算一次';
+const BANK_NOTE = '老师词库：P3、P4、P5、P6 英语词汇表和 KET（A2）词汇表，重复出现的单词只算一次';
 
 const MIN = 60e3, HR = 36e5, DAY = 864e5;
 const INT = [5*MIN, 30*MIN, 12*HR, DAY, 2*DAY, 4*DAY, 7*DAY, 15*DAY];
